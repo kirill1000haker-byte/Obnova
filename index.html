@@ -1,0 +1,666 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Симулятор майнинга</title><style>
+:root{--bg:#0b1120;--c:#1e293b;--b:#38bdf8;--g:#4ade80;--y:#fbbf24;--r:#f43f5e;--t:#e2e8f0;--m:#94a3b8;--l:#334155;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0}html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:inherit}
+body{background:var(--bg);color:var(--t);font:14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+#app{height:100%;max-width:560px;margin:auto;display:flex;flex-direction:column;gap:5px;padding:6px}
+.main{flex:1;min-height:0;overflow-y:auto}.pg{display:none}.pg.on{display:flex;flex-direction:column;gap:8px}
+h1{margin:0;font-size:18px;color:var(--b);text-shadow:0 0 12px #38bdf877;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+h2{margin:0 0 6px;font-size:14px;color:var(--b)}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.st{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.st div{background:var(--c);border:1px solid var(--l);border-radius:8px;padding:3px 6px;min-width:0}
+.st small{display:block;color:var(--m);font-size:10px;white-space:nowrap}.st b{font-size:13px;white-space:nowrap}
+.card{background:var(--c);border:1px solid var(--l);border-radius:12px;padding:8px}
+button{font:inherit;color:var(--t);background:var(--l);border:1px solid #475569;border-radius:8px;padding:6px 9px;cursor:pointer;touch-action:manipulation}
+button:hover:not(:disabled){border-color:var(--b)}button:disabled{opacity:.45;cursor:not-allowed}button:active:not(:disabled){transform:scale(.97)}
+button.on{border-color:var(--b);color:var(--b);background:#0f2a43}.w{width:100%;margin-bottom:6px}
+.bar{height:10px;background:#0f172a;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--g);transition:width .3s,background .3s}
+#tb{background:linear-gradient(90deg,#0f172a 70.6%,#451a03 70.6% 82.4%,#4c0519 82.4%);height:8px}#sub{color:var(--m);font-size:11px}
+#wn{white-space:pre-line;color:var(--r);font-weight:700;animation:bl 1s infinite}#wn:empty{display:none}@keyframes bl{50%{opacity:.5}}
+nav,.sub{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}nav button{padding:7px 2px;font-size:12px}.sub{margin-bottom:8px}.sub button{padding:5px 2px;font-size:12px}
+.it{display:grid;grid-template-columns:1fr auto;gap:3px 8px;align-items:center;padding:7px;margin-bottom:6px;background:#172033;border:1px solid var(--l);border-radius:9px}
+.it>button{grid-column:2;grid-row:1/3}.it small{color:var(--m)}.it .bar,.it .acts{grid-column:1/3}
+.acts{display:flex;gap:6px}.acts button{flex:1;padding:6px 4px;font-size:12px}
+.gold{border-color:var(--y);box-shadow:0 0 10px #fbbf2455}.gold b{color:var(--y)}
+.n{background:var(--b);color:var(--bg);border-radius:10px;padding:0 7px;font-size:12px;font-weight:700}
+.th{height:24px;vertical-align:middle;margin-right:4px;border-radius:4px}.hd{height:20px;vertical-align:middle;margin-right:6px}
+#log{max-height:110px;overflow:auto;font-size:12px}#log div{padding:2px 0;border-bottom:1px solid var(--l)}#log .r{color:var(--r);font-weight:700}#log .g{color:var(--g)}#nw{color:var(--y);font-size:12px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#nw:empty{display:none}#nl div{padding:3px 0;border-bottom:1px solid var(--l);font-size:12px}#nl small,.card>small{color:var(--m)}
+.cd{position:relative;width:min(100%,360px);margin:0 auto;padding:8px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;border:1px solid var(--b);border-radius:14px;background:radial-gradient(#0e2a4a,#0b1120 75%);box-shadow:0 0 18px #38bdf855}
+.cd:active{transform:scale(.98)}.cd svg,.cd img{display:block;width:100%;height:auto;pointer-events:none}
+#hx{position:absolute;left:0;right:0;bottom:9px;text-align:center;font:11px ui-monospace,Menlo,Consolas,monospace;color:var(--g);text-shadow:0 0 6px var(--g);pointer-events:none}
+.fan{animation:sp var(--sp,3s) linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.pp{position:absolute;color:var(--y);font-weight:700;pointer-events:none;text-shadow:0 0 6px #000;animation:up .8s forwards}@keyframes up{to{transform:translateY(-50px);opacity:0}}
+.ov{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}.ov.on{display:flex}
+.box{background:var(--c);border:1px solid var(--y);border-radius:14px;padding:16px;width:min(360px,100%);display:flex;flex-direction:column;gap:8px;max-height:100%;overflow:auto}
+input{font:inherit;font-size:16px;background:#0f172a;color:var(--t);border:1px solid var(--b);border-radius:8px;padding:10px}
+nav{grid-template-columns:repeat(5,1fr)}nav button{font-size:11px;padding:7px 1px}#lb div{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--l);font-size:13px}#lb .me{color:var(--y)}.cr{text-align:center;color:var(--m);font-size:11px;padding:4px}select{font:inherit;font-size:16px;background:#0f172a;color:var(--t);border:1px solid var(--b);border-radius:8px;padding:8px}</style></head><body>
+<div id=app>
+<div class=row><h1 id=ti>⛏️ Симулятор майнинга</h1><button id=mu></button></div>
+<div class=st><div><small>💰 Баланс</small><b id=bal></b></div><div><small>₿ Хранилище</small><b id=bt></b></div><div><small>⛏️ Добыча/с</small><b id=inc></b></div><div><small>🌡️ Температура</small><b id=tp></b></div></div>
+<div class=bar id=tb><i id=tf></i></div><div id=sub></div><div id=wn></div><div id=nw></div>
+<div class=main>
+<div class="pg on" data-g=m data-t=a>
+<div id=mine class=cd><div id=ci><svg viewBox="0 0 300 140"><defs><g id=fb><circle r=38 fill=#0b1220 stroke=#475569 stroke-width=3 /><g fill=#38bdf8 opacity=.85><ellipse cy=-19 rx=8 ry=17 /><ellipse cy=-19 rx=8 ry=17 transform=rotate(72) /><ellipse cy=-19 rx=8 ry=17 transform=rotate(144) /><ellipse cy=-19 rx=8 ry=17 transform=rotate(216) /><ellipse cy=-19 rx=8 ry=17 transform=rotate(288) /></g><circle r=6 fill=#94a3b8 /></g></defs><rect x=4 y=6 width=292 height=108 rx=10 fill=#111827 stroke=#38bdf8 stroke-width=2 /><rect x=14 y=16 width=272 height=88 rx=8 fill=#0f172a /><g transform="translate(88 60)"><g class=fan><use href=#fb /></g></g><g transform="translate(212 60)"><g class=fan><use href=#fb /></g></g><rect x=40 y=114 width=220 height=8 fill=#fbbf24 opacity=.8 /></svg></div><div id=hx></div></div>
+<div id=cv style="text-align:center;color:var(--y);font-weight:700"></div>
+<button id=blow>💨 Продуть (−4°C, −10% пыли)</button>
+<div class=card><h2>🚀 Улучшения</h2><button class=w id=uc></button><button class=w id=uo></button><button class=w id=ur></button></div>
+<div class=card><h2>📜 События</h2><div id=log></div></div>
+<button id=rs>🗑️ Сбросить прогресс</button><div class=cr>⛏️ Главный разработчик: <b>MrNertel</b><br>🧪 Тестеры: <b>Kllay</b> и <b>MrMango</b></div></div>
+<div class=pg data-g=m data-t=b><div class=card><b id=rn></b><div id=dl></div><button class=w id=cl2 style="margin-top:6px"></button></div><div class=card><h2>🖥️ Ваша ферма</h2><div id=farm></div></div></div>
+<div class=pg data-g=m data-t=c><div class=card><h2>❄️ Магазин охлаждения</h2><div id=cs></div></div></div>
+<div class=pg data-g=m data-t=d><div class=sub><button class=on data-g=i data-t=s>🛒 DMS</button><button data-g=i data-t=r>🏠 Дом</button><button data-g=i data-t=x>₿ Биржа</button><button data-g=i data-t=h>📞 Мастер</button><button data-g=i data-t=k>🔬 Наука</button><button data-g=i data-t=w>👷 Штат</button><button data-g=i data-t=v>🏅 Награды</button><button data-g=i data-t=f>💼 Финансы</button></div>
+<div class="pg on" data-g=i data-t=s><div class=card><h2>📶 Скорость интернета</h2><div id=ii></div><button class=w id=iu style="margin-top:6px"></button><button class=w id=iv></button></div><div class=card><h2 data-p=dms>🛒 DMS · обновление через <span id=nx></span></h2><div id=ds></div></div><div class=card><h2>♻️ Б/у рынок и аукцион</h2><div id=us></div></div></div>
+<div class=pg data-g=i data-t=r><div class=card><h2 data-p=room>🏠 Помещение</h2><div id=ri></div><button class=w id=ru style="margin-top:6px"></button></div><div class=card><h2>🧾 Счета</h2><div id=bl></div></div></div>
+<div class=pg data-g=i data-t=x><div class=card><h2>₿ Биржа</h2><div id=bp></div><div class=sub id=cn style="margin-top:6px"></div><div class=sub id=pl></div><div class=acts style="margin-top:6px"><button data-x=b25>Купить 25%</button><button data-x=b100>Купить всё</button></div><div class=acts style="margin-top:6px"><button data-x=s25>Продать 25%</button><button data-x=s100>Продать всё</button></div></div><div class=card><h2>📰 Новости рынка</h2><small>Читайте новости: покупайте ₿ до роста, продавайте до падения. Цена реагирует не сразу и не всегда по новости. Комиссия 1% + проскальзывание на крупных суммах.</small><div id=nl></div></div></div>
+<div class=pg data-g=i data-t=h><div class=card><h2 data-p=master>📞 Мастер на связи</h2><small>Ремонт: 100% за 5 мин · протирка: +5% сразу</small><div id=ms style="margin-top:6px"></div></div></div><div class=pg data-g=i data-t=k><div class=card><h2>🔬 Наука · <span id=rp></span> RP</h2><small>Очки растут от хешрейта. Бонусы действуют сразу.</small><div id=rl style="margin-top:6px"></div></div></div><div class=pg data-g=i data-t=w><div class=card><h2>👷 Персонал</h2><div id=el></div></div></div><div class=pg data-g=i data-t=v><div class=card><h2>🏅 Достижения <span id=ac></span></h2><small>Каждое даёт +1% к добыче.</small><div id=al style="margin-top:6px"></div><button class=w id=pr style="margin-top:6px"></button><button class=w id=qb style="margin-top:6px"></button></div></div><div class=pg data-g=i data-t=f><div class=card><h2>💼 Финансы и тень</h2><small id=fs></small><div id=fl style="margin-top:6px"></div></div></div>
+</div><div class=pg data-g=m data-t=e><div class=card><h2>🏆 Таблица лидеров</h2><small id=lbs></small><div class=acts style="margin:6px 0"><input id=nm maxlength=16 placeholder="Ваш ник" style="flex:2;min-width:0"><button id=nb>💾 Ник</button></div><div id=lb></div></div><div class=card><div class=cr>⛏️ Главный разработчик: <b>MrNertel</b><br>🧪 Тестеры: <b>Kllay</b> и <b>MrMango</b></div></div></div></div>
+<nav><button class=on data-g=m data-t=a>⛏️<br>Майнинг</button><button data-g=m data-t=b>🖥️<br>Ферма</button><button data-g=m data-t=c>❄️<br>Охлаждение</button><button data-g=m data-t=d>🌐<br>Интернет</button><button data-g=m data-t=e>🏆<br>Рейтинг</button></nav>
+</div>
+<div class=ov id=pw><div class=box><b>🔐 Введите код</b><input id=pi autocomplete=off autocapitalize=off autocorrect=off spellcheck=false><button id=px>Закрыть</button></div></div>
+<div class=ov id=dv><div class=box><b style="color:var(--y)">🛠️ Dev Menu (God Mode)</b>
+<button data-d=m1>💵 +$1M</button><button data-d=m2>💰 +$10B</button><button data-d=cool>❄️ Остудить до 20°C</button><button data-d=god id=dg></button><button data-d=fix>🔧 Восстановить все карты на 100% / завершить ремонт</button><button data-d=all>➕ По 1 каждой видеокарте</button><button data-d=dlv>📦 Доставить заказы сейчас</button><button data-d=rm>🏠 Следующее помещение</button><input id=da placeholder="Сумма, напр. 1e9"><div class=acts><button data-d=setm>Задать $</button><button data-d=addm>+ Добавить $</button></div><div class=acts><button data-d=m3>+$1T</button><button data-d=m4>+$1Qa</button><button data-d=x10>$×10</button><button data-d=m0>$=0</button></div><div class=acts><button data-d=btc>+100 монет</button><button data-d=coins>+1000 монет</button><button data-d=sci>+100K RP</button></div><div class=acts><button data-d=gen>+100 Генезис</button><button data-d=rep>+100 репутации</button><button data-d=loans>Списать долги</button></div><select id=dsel></select><div class=acts><button data-d=g1>+1 карта</button><button data-d=g10>+10</button><button data-d=g100>+100</button></div><select id=dcs></select><div class=acts><button data-d=pump>📈 Памп</button><button data-d=dump>📉 Дамп</button></div><div class=acts><button data-d=event>🎲 Событие</button><button data-d=maxup>📶 Макс. апгрейды</button><button data-d=shop>🛒 Ресток DMS</button></div><div class=acts><button data-d=sun>☀️ Ясно</button><button data-d=sp1>×1</button><button data-d=sp5>×5</button><button data-d=sp20>×20</button></div><div class=acts><button data-d=inf id=di2></button><button data-d=kill>🗑️ Удалить карты</button></div><input id=di placeholder="Код сохранения"><div class=acts><button data-d=save>💾 Сохр.</button><button data-d=exp>📤 Экспорт</button><button data-d=imp>📥 Импорт</button><button data-d=wipe>♻️ Сброс</button></div><button data-d=x>✖ Закрыть</button></div></div>
+<script>
+const $=i=>document.getElementById(i),Q=s=>[...document.querySelectorAll(s)],now=Date.now,YF=.04,YA=.009,M0=15e3,xf=m=>.01+Math.min(.5,m/2e10);
+const IMG={card:"",dms:"",room:"",master:"",x:{}};/* КАРТИНКИ (URL или data:): card — карта для клика; dms/room/master — иконки разделов; x — по названию, напр. x:{"RTX 5090":"data:image/png;base64,..."} */
+function G(id,name,tier,ff,hash,watts,vram,price,maxTemp){
+  return {
+    id: id,
+    name: name,
+    tier: tier,
+    formFactor: ff,
+    baseHashrate: hash,
+    powerWatts: watts,
+    heatOutput: watts * 0.95,
+    vram: vram,
+    basePrice: price,
+    maxSafeTemp: maxTemp || 85,
+  };
+}
+
+const GPUS = [
+  /* ==================== TIER 1: Офисный хлам ==================== */
+  G('gt210','GeForce GT 210',1,'LP',0.10,15,0.5,25),
+  G('gt610','GeForce GT 610',1,'LP',0.20,29,1,30),
+  G('gt710','GeForce GT 710',1,'LP',0.30,19,2,35),
+  G('gt730','GeForce GT 730',1,'LP',0.40,30,2,45),
+  G('gt1030ddr4','GT 1030 DDR4',1,'LP',0.50,20,2,60),
+  G('gt1030gddr5','GT 1030 GDDR5',1,'LP',0.70,30,2,70),
+  G('gtx550ti','GTX 550 Ti',1,'Full',0.80,116,1,45),
+  G('gtx650ti','GTX 650 Ti',1,'Full',1.20,110,1,60),
+  G('gtx680','GTX 680',1,'Full',3.00,195,2,120),
+  G('gtx750','GTX 750',1,'Full',2.00,55,1,80),
+  G('gtx750tilp','GTX 750 Ti Low Profile',1,'LP',2.50,60,2,90),
+  G('gtx780ti','GTX 780 Ti',1,'Full',4.00,250,3,150),
+  G('gtx950','GTX 950',1,'Full',3.00,90,2,85),
+  G('gtx960_2','GTX 960 (2GB)',1,'Full',3.50,120,2,100),
+  G('gtx960_4','GTX 960 (4GB)',1,'Full',3.50,120,4,120),
+  G('gtx970mini','GTX 970 Mini',1,'Mini',5.00,145,4,130),
+  G('gtx970','GTX 970',1,'Full',5.00,145,4,140),
+  G('gtx980','GTX 980',1,'Full',6.00,165,4,180),
+  G('gtx980ti','GTX 980 Ti',1,'Full',8.00,250,6,250),
+  G('gtxtitanx','GTX TITAN X',1,'Full',8.50,250,12,300),
+
+  /* ==================== TIER 2: 10-я серия ==================== */
+  G('gt1010','GT 1010',2,'LP',0.60,30,2,60),
+  G('gt1030','GT 1030',2,'LP',0.70,30,2,70),
+  G('gtx1050_2','GTX 1050 (2GB)',2,'Full',4.00,75,2,150),
+  G('gtx1050_3','GTX 1050 (3GB)',2,'Full',4.20,75,3,160),
+  G('gtx1050tilp','GTX 1050 Ti Low Profile',2,'LP',5.00,75,4,180),
+  G('gtx1050ti','GTX 1050 Ti',2,'Full',5.00,75,4,190),
+  G('gtx1060mini3','GTX 1060 Mini (3GB)',2,'Mini',8.00,120,3,250),
+  G('gtx1060_3','GTX 1060 (3GB)',2,'Full',8.00,120,3,270),
+  G('gtx1060_6','GTX 1060 (6GB)',2,'Full',9.00,120,6,320),
+  G('gtx1070mini','GTX 1070 Mini',2,'Mini',14.00,150,8,400),
+  G('gtx1070','GTX 1070',2,'Full',14.00,150,8,450),
+  G('gtx1070ti','GTX 1070 Ti',2,'Full',15.50,180,8,550),
+  G('gtx1080mini','GTX 1080 Mini',2,'Mini',20.00,180,8,600),
+  G('gtx1080','GTX 1080',2,'Full',20.00,180,8,700),
+  G('gtx1080ti','GTX 1080 Ti',2,'Full',26.00,250,11,900),
+  G('titanxp','NVIDIA TITAN Xp',2,'Full',27.00,250,12,1100),
+  G('titanv','NVIDIA TITAN V',2,'Full',30.00,250,12,1800),
+
+  /* ==================== TIER 3: 20-я / 16-я ==================== */
+  G('gtx1630','GTX 1630',3,'Full',5.00,75,4,200),
+  G('gtx1650lp','GTX 1650 Low Profile',3,'LP',7.00,75,4,250),
+  G('gtx1650','GTX 1650',3,'Full',7.00,75,4,280),
+  G('gtx1650s','GTX 1650 SUPER',3,'Full',8.00,100,4,320),
+  G('gtx1660','GTX 1660',3,'Full',10.00,120,6,380),
+  G('gtx1660s','GTX 1660 SUPER',3,'Full',11.00,125,6,420),
+  G('gtx1660ti','GTX 1660 Ti',3,'Full',11.50,120,6,450),
+  G('rtx2060mini','RTX 2060 Mini',3,'Mini',15.00,160,6,500),
+  G('rtx2060_6','RTX 2060 (6GB)',3,'Full',15.00,160,6,550),
+  G('rtx2060_12','RTX 2060 (12GB)',3,'Full',15.00,185,12,620),
+  G('rtx2060s','RTX 2060 SUPER',3,'Full',17.00,175,8,700),
+  G('rtx2070mini','RTX 2070 Mini',3,'Mini',20.00,175,8,800),
+  G('rtx2070','RTX 2070',3,'Full',20.00,175,8,850),
+  G('rtx2070s','RTX 2070 SUPER',3,'Full',22.00,215,8,950),
+  G('rtx2080','RTX 2080',3,'Full',24.00,225,8,1100),
+  G('rtx2080s','RTX 2080 SUPER',3,'Full',25.00,250,8,1200),
+  G('rtx2080ti','RTX 2080 Ti',3,'Full',30.00,260,11,1500),
+  G('titanrtx','NVIDIA TITAN RTX',3,'Full',32.00,280,24,2500),
+
+  /* ==================== TIER 4: 30-я серия ==================== */
+  G('rtx3040','RTX 3040 (OEM/Concept)',4,'Full',12.00,100,8,400),
+  G('rtx3050lp6','RTX 3050 Low Profile (6GB)',4,'LP',13.00,70,6,450),
+  G('rtx3050_6','RTX 3050 (6GB)',4,'Full',13.00,130,6,500),
+  G('rtx3050_8','RTX 3050 (8GB)',4,'Full',14.00,130,8,550),
+  G('rtx3050ti','RTX 3050 Ti',4,'Full',15.00,140,8,600),
+  G('rtx3060mini','RTX 3060 Mini',4,'Mini',22.00,170,12,700),
+  G('rtx3060_8','RTX 3060 (8GB)',4,'Full',22.00,170,8,750),
+  G('rtx3060_12','RTX 3060 (12GB)',4,'Full',22.00,170,12,800),
+  G('rtx3060ti','RTX 3060 Ti',4,'Full',28.00,200,8,950),
+  G('rtx3070','RTX 3070',4,'Full',32.00,220,8,1100),
+  G('rtx3070ti','RTX 3070 Ti',4,'Full',35.00,290,8,1250),
+  G('rtx3080_10','RTX 3080 (10GB)',4,'Full',45.00,320,10,1500),
+  G('rtx3080_12','RTX 3080 (12GB)',4,'Full',46.00,350,12,1650),
+  G('rtx3080ti','RTX 3080 Ti',4,'Full',52.00,350,12,1900),
+  G('rtx3090','RTX 3090',4,'Full',55.00,350,24,2300),
+  G('rtx3090ti','RTX 3090 Ti',4,'3-Slot',60.00,450,24,2800),
+
+  /* ==================== TIER 5: 40-я серия ==================== */
+  G('rtx4030','RTX 4030 (Entry)',5,'Full',18.00,100,8,600),
+  G('rtx4050_6','RTX 4050 (6GB)',5,'Full',20.00,130,6,700),
+  G('rtx4060lp','RTX 4060 Low Profile',5,'LP',25.00,115,8,800),
+  G('rtx4060','RTX 4060 (8GB)',5,'Full',25.00,115,8,850),
+  G('rtx4060ti8','RTX 4060 Ti (8GB)',5,'Full',32.00,160,8,1100),
+  G('rtx4060ti16','RTX 4060 Ti (16GB)',5,'Full',32.00,165,16,1300),
+  G('rtx4070','RTX 4070',5,'Full',45.00,200,12,1500),
+  G('rtx4070s','RTX 4070 SUPER',5,'Full',48.00,220,12,1650),
+  G('rtx4070ti','RTX 4070 Ti',5,'Full',52.00,285,12,1900),
+  G('rtx4070tis','RTX 4070 Ti SUPER',5,'Full',55.00,285,16,2200),
+  G('rtx4080','RTX 4080',5,'3-Slot',65.00,320,16,2600),
+  G('rtx4080s','RTX 4080 SUPER',5,'3-Slot',68.00,320,16,2900),
+  G('rtx4090d','RTX 4090 D',5,'3-Slot',80.00,425,24,3400),
+  G('rtx4090','RTX 4090',5,'3-Slot',85.00,450,24,3800),
+
+  /* ==================== TIER 6: 50-я серия ==================== */
+  G('rtx5030','RTX 5030',6,'Full',22.00,90,8,800),
+  G('rtx5040','RTX 5040',6,'Full',30.00,130,10,1100),
+  G('rtx5050lp','RTX 5050 Low Profile',6,'LP',38.00,130,12,1400),
+  G('rtx5050_8','RTX 5050 (8GB)',6,'Full',38.00,150,8,1500),
+  G('rtx5050ti','RTX 5050 Ti',6,'Full',42.00,180,12,1700),
+  G('rtx5060','RTX 5060',6,'Full',50.00,145,8,2000),
+  G('rtx5060ti8','RTX 5060 Ti (8GB)',6,'Full',60.00,180,8,2400),
+  G('rtx5060ti16','RTX 5060 Ti (16GB)',6,'Full',60.00,180,16,2800),
+  G('rtx5070','RTX 5070',6,'Full',80.00,250,12,3200),
+  G('rtx5070ti','RTX 5070 Ti',6,'3-Slot',95.00,300,16,3800),
+  G('rtx5080','RTX 5080',6,'3-Slot',110.00,360,16,4500),
+  G('rtx5080ti','RTX 5080 Ti',6,'3-Slot',130.00,400,20,5500),
+  G('rtx5090','RTX 5090',6,'3-Slot',160.00,575,32,6500),
+  G('rtx5090ti','RTX 5090 Ti',6,'3-Slot',180.00,650,32,8000),
+
+  /* ==================== TIER 7: AMD ==================== */
+  G('rx550','RX 550',7,'LP',3.00,50,4,100),
+  G('rx560','RX 560',7,'Full',4.00,80,4,150),
+  G('rx470','RX 470',7,'Full',10.00,120,4,200),
+  G('rx480','RX 480',7,'Full',11.00,150,8,250),
+  G('rx570','RX 570',7,'Full',12.00,150,8,300),
+  G('rx580','RX 580 (8GB)',7,'Full',13.00,185,8,350),
+  G('rxvega64','RX Vega 64',7,'Full',22.00,295,8,450),
+  G('radeonvii','Radeon VII',7,'Full',30.00,300,16,700),
+  G('rx5500xt','RX 5500 XT',7,'Full',15.00,130,8,450),
+  G('rx5700xt','RX 5700 XT',7,'Full',25.00,225,8,600),
+  G('rx6400lp','RX 6400 Low Profile',7,'LP',8.00,53,4,350),
+  G('rx6500xt','RX 6500 XT',7,'Full',10.00,107,4,400),
+  G('rx6600xt','RX 6600 XT',7,'Full',20.00,160,8,700),
+  G('rx6800xt','RX 6800 XT',7,'Full',35.00,300,16,1100),
+  G('rx6900xt','RX 6900 XT',7,'Full',38.00,300,16,1300),
+  G('rx6950xt','RX 6950 XT',7,'Full',40.00,335,16,1400),
+  G('rx7600','RX 7600',7,'Full',22.00,165,8,800),
+  G('rx7800xt','RX 7800 XT',7,'Full',32.00,263,16,1100),
+  G('rx7900gre','RX 7900 GRE',7,'Full',38.00,260,16,1300),
+  G('rx7900xtx','RX 7900 XTX',7,'3-Slot',48.00,355,24,1600),
+
+  /* ==================== TIER 8: Workstation / AI ==================== */
+  G('a2000','RTX A2000 Low Profile',8,'LP',20.00,70,12,2000,90),
+  G('rtx4000sff','RTX 4000 SFF Ada',8,'LP',30.00,70,20,3500,90),
+  G('quadrortx8000','Quadro RTX 8000',8,'Full',40.00,295,48,5000,90),
+  G('a6000','RTX A6000',8,'Full',50.00,300,48,6500,90),
+  G('rtx6000ada','NVIDIA RTX 6000 Ada Generation',8,'3-Slot',70.00,300,48,8500,90),
+  G('l40s','NVIDIA L40S',8,'3-Slot',90.00,350,48,12000,90),
+  G('a100','NVIDIA A100',8,'3-Slot',110.00,400,80,18000,90),
+  G('h100','NVIDIA H100',8,'3-Slot',150.00,700,80,30000,90),
+  G('h200','NVIDIA H200',8,'3-Slot',180.00,700,141,45000,90),
+  G('b200','NVIDIA B200 Blackwell',8,'3-Slot',250.00,1000,192,60000,90),
+
+  /* ==================== TIER 9: FUTURE ==================== */
+  G('antminer_s21','ASIC Antminer S21 XP Hydro',9,'3-Slot',500.00,5000,0,100000,90),
+  G('lightmatter','Фотонный ускоритель LightMatter Envise',9,'3-Slot',1000.00,1000,0,500000,95),
+  G('sycamorex','Квантовый процессор Sycamore-X',9,'3-Slot',5000.00,500,0,5000000,95),
+  G('dysoncore','Нейро-кластер Dyson Core',9,'3-Slot',50000.00,10000,0,50000000,95),
+];
+
+const GPU_MAP = Object.fromEntries(GPUS.map(g => [g.id, g]));
+
+/* ============================================================
+   DATA — ЛОКАЦИИ
+   ============================================================ */
+const LOCATIONS = {
+  room: {
+    id:'room', name:'Комната у мамы', slots:2, maxPowerW:1500,
+    ambient:25, cost:0, noiseLimit:65,
+  },
+  office: {
+    id:'office', name:'Офисный системник', slots:3, maxPowerW:2000,
+    ambient:22, cost:5000, noiseLimit:60,
+  },
+  balcony: {
+    id:'balcony', name:'Открытый балкон', slots:4, maxPowerW:3000,
+    ambient:15, cost:15000, noiseLimit:90,
+  },
+  apartment: {
+    id:'apartment', name:'Съёмная квартира', slots:5, maxPowerW:4500,
+    ambient:23, cost:40000, noiseLimit:55,
+  },
+  garage: {
+    id:'garage', name:'Гараж', slots:6, maxPowerW:8000,
+    ambient:18, cost:80000, noiseLimit:80,
+  },
+  basement: {
+    id:'basement', name:'Подвал', slots:8, maxPowerW:12000,
+    ambient:16, cost:180000, noiseLimit:100,
+  },
+  warehouse: {
+    id:'warehouse', name:'Промзона — склад', slots:12, maxPowerW:25000,
+    ambient:20, cost:500000, noiseLimit:120,
+  },
+  industrial: {
+    id:'industrial', name:'Промышленный цех', slots:19, maxPowerW:50000,
+    ambient:22, cost:1500000, noiseLimit:130,
+  },
+  iceland: {
+    id:'iceland', name:'Гидро-ДЦ в Исландии', slots:30, maxPowerW:100000,
+    ambient:5, cost:8000000, noiseLimit:200,
+  },
+  dyson: {
+    id:'dyson', name:'Сфера Дайсона', slots:100, maxPowerW:10000000,
+    ambient:200, cost:1e9, noiseLimit:999,
+  },
+};
+
+/* ============================================================
+   DATA — ОХЛАЖДЕНИЕ
+   ============================================================ */
+const COOLING = {
+  stock:     {id:'stock',     name:'Стоковые кулеры',   reduction:0,  cost:0,       ambientBonus:0},
+  fan:       {id:'fan',       name:'Напольные вентиляторы', reduction:10, cost:500,   ambientBonus:0},
+  ac:        {id:'ac',        name:'Кондиционер',        reduction:20, cost:8000,    ambientBonus:-3},
+  water:     {id:'water',     name:'Чиллер-СЖО на всю ферму',      reduction:35, cost:40000,   ambientBonus:-5},
+  immersion: {id:'immersion', name:'Иммерсионная ванна', reduction:50, cost:150000,  ambientBonus:-8},
+  cryo:      {id:'cryo',      name:'Крио-установка (жидкий азот)', reduction:70, cost:900000, ambientBonus:-15},
+};
+
+/* ---- Кулеры (вкладка ❄️): 22 воздушных + 22 СЖО + босс. Баланс: воздух дёшев, потолок низкий; СЖО дороже, холоднее и тише ---- */
+const COOLERS = {none:{id:'none',name:'Сток (без кулера)',d:'',reduction:0,cost:0,noise:0,grp:''}};
+(function(){
+  const add=(raw,tiers,k,lbl,rf,cf,nf)=>{let t=0;raw.split('\n').forEach((s,i)=>{while(i>=tiers[t])t++;const a=s.split('|'),id=k+(i+1);
+    COOLERS[id]={id,name:a[0],d:a[1],reduction:rf(i),cost:cf(i),noise:nf(i),grp:lbl+' · Тир '+(t+1)};});};
+  add(`ID-Cooling SE-214-XT|Простейшая башня для недорогих CPU
+Jonsbo CR-1000 EVO|Базовая башня с подсветкой
+PCCooler Paladin EX400|Надёжный бюджетный кулер
+DeepCool AG400|Компактная модель для среднего класса
+Thermalright Assassin X 120 Refined SE|Бюджетный лидер по отводу тепла
+Cooler Master Hyper 212 Black Edition|Классика, проверенная временем
+be quiet! Pure Rock 2|Тихий кулер для акустического комфорта
+Arctic Freezer 36|Башня с двумя вентиляторами
+Noctua NH-L9i|Ультракомпактный кулер для мини-ПК
+Thermalright AXP90-X47 Full Copper|Полностью медный компактный кулер
+DeepCool AK400|Строгий кулер с плотным радиатором
+ID-Cooling FROZN A410|Улучшенная база с тихим подшипником
+Noctua NH-U12S Redux|Входной билет в премиальное охлаждение
+be quiet! Shadow Rock 3|Массивный бесшумный односекционный кулер
+ID-Cooling FROZN A620|Мощная двухсекционная башня
+Scythe Fuma 3|Тихий двухбашенный кулер
+Thermalright Peerless Assassin 120 SE|Народный суперкулер
+DeepCool AK620|Мощный двухсекционный гигант
+Thermalright Phantom Spirit 120 EVO|Суперкулер с семью тепловыми трубками
+be quiet! Dark Rock Pro 5|Флагманский бесшумный суперкулер
+DeepCool Assassin IV|Кулер-куб с закрытым корпусом
+Noctua NH-D15 G2|Король воздуха — самый эффективный суперкулер`,[5,12,17,22],'a','🌬️ Воздух',i=>Math.round(2+i*0.95),i=>Math.round(20*Math.pow(1.25,i)),i=>Math.round(i*0.6));
+  add(`ID-Cooling Dashflow 240 Basic|Самая простая и доступная «водянка»
+MSI MAG CoreLiquid E240|Базовая двухсекционная СЖО
+DeepCool LS520|СЖО с яркой подсветкой и хорошей помпой
+DeepCool LT520|СЖО с «бесконечным зеркалом» на водоблоке
+NZXT Kraken 240|Компактная СЖО с экраном на помпе
+Lian Li Galahad II Trinity 240|Мощная СЖО со сменными крышками
+Arctic Liquid Freezer III 240|Лучшая в размере, толстый радиатор
+ID-Cooling FX360 PRO|Доступная трёхсекционная СЖО
+DeepCool LS720|Мощная трёхсекционная СЖО с подсветкой
+be quiet! Silent Loop 2 360|Одна из самых тихих 360-х
+Thermaltake TH360 V2 Ultra ARGB|Яркая СЖО с настраиваемым дисплеем
+EK-Nucleus AIO CR360 Lux D-RGB|СЖО от бренда кастомного охлаждения
+DeepCool Mystique 360|СЖО с экраном мониторинга температуры
+MSI MEG CoreLiquid S360|Тихий флагман с обдувом платы
+Arctic Liquid Freezer III 360|Лидер эффективности среди 360 мм
+Lian Li Galahad II LCD 360|Премиум на помпе Asetek 8-го поколения
+Corsair iCUE H150i Elite LCD XT|Дорогая СЖО с экраном и подсветкой
+NZXT Kraken Elite 360|Культовая СЖО с широким дисплеем
+Arctic Liquid Freezer III 420|420 мм с 140-мм вентиляторами
+Corsair iCUE LINK H170i LCD|Гигант 420 мм с магнитным подключением
+ASUS ROG Ryujin III 360 ARGB Extreme|Ультимативная СЖО с кулером в помпе
+ASUS ROG Ryuo IV SLC 360 ARGB|Новейший флагман с AMOLED-экраном`,[4,9,14,22],'l','💧 СЖО',i=>12+i,i=>Math.round(600*Math.pow(1.24,i)/50)*50,i=>Math.round(10+i*1.1));
+  COOLERS.boss={id:'boss',name:'Кастомный контур (EK-Quantum / Corsair Hydro X)',d:'Босс охлаждения — самый дорогой и лучший',reduction:42,cost:250000,noise:40,grp:'👑 БОСС'};
+})();
+/* ---- Охлаждение из Симулятора: cp = °/с за 1 шт., цена растёт на 17% за каждую купленную ---- */
+delete COOLERS.none;
+Object.values(COOLERS).forEach(c => {
+  const k = c.id[0], n = +c.id.slice(1) - 1;
+  if(k === 'a'){ c.cp = +(0.12 * Math.pow(1.26, n)).toFixed(2); c.cost = Math.round(25 * Math.pow(1.32, n)); }
+  else if(k === 'l'){ c.cp = +(1.0 * Math.pow(1.23, n)).toFixed(2); c.cost = Math.round(400 * Math.pow(1.30, n) / 10) * 10; }
+  else { c.cp = 200; c.cost = 400000; }
+});
+[['s1','🌀 Офисный кулер 80мм',.15,60],['s2','🌈 Башенный кулер RGB',1,1500],['s3','🛩️ Серверный Delta 6000 RPM',5,4e4],['s4','💧 СЖО 120мм',25,1.2e6],['s5','🟠 Кастом СЖО 360мм Медь',120,5e7],['s6','🧊 Крио-чиллер',600,2e9]]
+  .forEach(a => COOLERS[a[0]] = {id:a[0], name:a[1], d:'Из «Симулятора майнинга»', cp:a[2], cost:a[3], noise:0, grp:'🏭 Серверное (Симулятор)'});
+[['fan','🪭 Напольные вентиляторы',.6,500],['ac','❄️ Кондиционер',4,8000],['water','🌊 Чиллер-СЖО на всю ферму',20,40000],['immersion','🛢️ Иммерсионная ванна',60,150000],['cryo','🧊 Крио-установка (жидкий азот)',250,9e5]]
+  .forEach(a => COOLERS[a[0]] = {id:a[0], name:a[1], d:'Комнатная система', cp:a[2], cost:a[3], noise:0, grp:'🏠 Комнатные системы'});
+
+/* ============================================================
+   DATA — ПУЛЫ
+   ============================================================ */
+const POOLS = {
+  solo:  {id:'solo',  name:'Solo (0%)',    fee:0,    mult:1.00, desc:'Только при блоке. Риск.'},
+  pps:   {id:'pps',   name:'PPS (3%)',     fee:0.03, mult:0.97, desc:'Стабильная оплата за шару.'},
+  fpps:  {id:'fpps',  name:'FPPS (2%)',    fee:0.02, mult:0.98, desc:'Полная + комиссии.'},
+  pplns: {id:'pplns', name:'PPLNS (1%)',   fee:0.01, mult:0.99, desc:'По шарам.'},
+  dark:  {id:'dark',  name:'DarkPool (+10%)',fee:0,  mult:1.10, desc:'Тень. Риск налоговой.'},
+};
+
+/* ============================================================
+   DATA — МОНЕТЫ
+   ============================================================ */
+const COINS = {
+  BTC:   {id:'BTC',   name:'Bitcoin',    price:60000, vol:0.02, usdPerMH:0.10, color:'#ff9900'},
+  ETHC:  {id:'ETHC',  name:'ETH-Classic',price:3000,  vol:0.03, usdPerMH:0.15, color:'#00f3ff'},
+  SOLX:  {id:'SOLX',  name:'SOL-X',      price:150,   vol:0.05, usdPerMH:0.20, color:'#00ff66'},
+  DOGE:  {id:'DOGE',  name:'Dogecoin',   price:0.15,  vol:0.08, usdPerMH:0.05, color:'#ffd700'},
+  XMR:   {id:'XMR',   name:'Monero',     price:150,   vol:0.03, usdPerMH:0.12, color:'#ff00ea'},
+  AINET: {id:'AINET', name:'AI-NET',     price:5,     vol:0.12, usdPerMH:0.25, color:'#00ffff'},
+  SCAM:  {id:'SCAM',  name:'SCAM-INU',   price:0.001, vol:0.30, usdPerMH:0.50, color:'#ff2a4b'},
+};
+
+/* ============================================================
+   DATA — СОТРУДНИКИ
+   ============================================================ */
+const EMPLOYEES = {
+  guard:       {id:'guard',       name:'Ночной сторож',    desc:'-краж',      baseCost:5000},
+  cleaner:     {id:'cleaner',     name:'Техник-чистильщик',desc:'Авто-продув',baseCost:15000},
+  overclocker: {id:'overclocker', name:'Инженер-оверклокер',desc:'+5% хеш/ур',baseCost:30000},
+  trader:      {id:'trader',      name:'Трейдер-аналитик', desc:'Авто-продажа',baseCost:25000},
+  cyber:       {id:'cyber',       name:'Кибербезопасник',  desc:'Анти-хакер',  baseCost:40000},
+  lawyer:      {id:'lawyer',      name:'Юрист',            desc:'-налоги',     baseCost:35000},
+  scientist:   {id:'scientist',   name:'Учёный-физик',     desc:'+10% науки',  baseCost:60000},
+  ai:          {id:'ai',          name:'ИИ-управляющий',   desc:'Автоматизация',baseCost:200000},
+};
+
+/* ============================================================
+   DATA — ИССЛЕДОВАНИЯ
+   ============================================================ */
+const RESEARCH = {
+  eff1:   {id:'eff1',   branch:'energy', name:'Энергоэффективность I',  desc:'-5% питания',   cost:50},
+  eff2:   {id:'eff2',   branch:'energy', name:'Энергоэффективность II', desc:'-10% питания',  cost:150,  req:'eff1'},
+  eff3:   {id:'eff3',   branch:'energy', name:'Энергоэффективность III',desc:'-20% питания',  cost:500,  req:'eff2'},
+  solar:  {id:'solar',  branch:'energy', name:'Солнечные панели',       desc:'+500Вт free',   cost:200},
+  wind:   {id:'wind',   branch:'energy', name:'Ветряки',                 desc:'+2000Вт free',  cost:600,  req:'solar'},
+  nuclear:{id:'nuclear',branch:'energy', name:'Мини-АЭС',                desc:'+50кВт free',   cost:3000, req:'wind'},
+  fusion: {id:'fusion', branch:'energy', name:'Термояд',                 desc:'+500кВт free',  cost:15000,req:'nuclear'},
+  cryo1:  {id:'cryo1',  branch:'cryo',   name:'Крио-физика I',           desc:'+10% охлажд.',  cost:80},
+  cryo2:  {id:'cryo2',  branch:'cryo',   name:'Крио-физика II',          desc:'+25% охлажд.',  cost:300,  req:'cryo1'},
+  cryo3:  {id:'cryo3',  branch:'cryo',   name:'Крио-физика III',         desc:'+50% охлажд.',  cost:1200, req:'cryo2'},
+  cryo4:  {id:'cryo4',  branch:'cryo',   name:'Крио-физика IV',          desc:'+100% охлажд.', cost:5000, req:'cryo3'},
+  q1:     {id:'q1',     branch:'quantum',name:'Квантовые алгоритмы I',   desc:'+10% хешрейта',   cost:100},
+  q2:     {id:'q2',     branch:'quantum',name:'Квантовые алгоритмы II',  desc:'+25% хешрейта',   cost:400,  req:'q1'},
+  q3:     {id:'q3',     branch:'quantum',name:'Квантовые алгоритмы III', desc:'+50% хешрейта',   cost:1500, req:'q2'},
+  q4:     {id:'q4',     branch:'quantum',name:'Квантовые алгоритмы IV',  desc:'+100% хешрейта',  cost:6000, req:'q3'},
+  sec1:   {id:'sec1',   branch:'security',name:'Киберзащита I',          desc:'-20% риск',     cost:60},
+  sec2:   {id:'sec2',   branch:'security',name:'Киберзащита II',         desc:'-50% риск',     cost:250,  req:'sec1'},
+  sec3:   {id:'sec3',   branch:'security',name:'Киберзащита III',        desc:'-80% риск',     cost:1000, req:'sec2'},
+  bios1:  {id:'bios1',  branch:'security',name:'Моддинг BIOS',           desc:'+10% разгон',   cost:150},
+  bios2:  {id:'bios2',  branch:'security',name:'Шунт-моддинг',           desc:'Снятие TDP',    cost:800,  req:'bios1'},
+  bios3:  {id:'bios3',  branch:'security',name:'Перепайка памяти',       desc:'+4GB VRAM',     cost:2500, req:'bios2'},
+  stealth:{id:'stealth',branch:'security',name:'Стелс-крипта',           desc:'-налоговая',    cost:3500, req:'bios3'},
+};
+
+/* ============================================================
+   DATA — ДОСТИЖЕНИЯ
+   ============================================================ */
+const ACHIEVEMENTS = [
+  {id:'first_card',    name:'Первая карта',     desc:'Купи первую видеокарту'},
+  {id:'ten_cards',     name:'Мини-ферма',       desc:'Собери 10 карт'},
+  {id:'hundred_cards', name:'Промышленник',     desc:'Собери 100 карт'},
+  {id:'first_million', name:'Первый миллион',   desc:'Заработай $1M'},
+  {id:'first_billion', name:'Крипто-магнат',    desc:'Заработай $1B'},
+  {id:'prestige1',     name:'Хардфорк',         desc:'Первый престиж'},
+  {id:'prestige5',     name:'Ветеран хардфорка',desc:'5 престижей'},
+  {id:'ai_whale',      name:'ИИ-магнат',        desc:'5 карт на аренду ИИ'},
+  {id:'survived_hack', name:'Кибер-стойкость',  desc:'Отбей хакерскую атаку'},
+  {id:'hot_day',       name:'Жаркий денёк',     desc:'Достигни 85°C'},
+  {id:'token_launch',  name:'Крипто-основатель',desc:'Запусти свой токен'},
+  {id:'launderer',     name:'Отмывальщик',      desc:'Легализуй $1M'},
+  {id:'attacker51',    name:'Захватчик',        desc:'Проведи атаку 51%'},
+  {id:'quantum',       name:'Квантовый скачок', desc:'Пройди квант-трансформацию'},
+];
+
+/* ============================================================
+   DATA — ПОГОДА / СЕЗОНЫ
+   ============================================================ */
+const WEATHER = {
+  sunny:   {id:'sunny',   name:'Ясно',       icon:'☀️',  ambientMod:+2},
+  cloudy:  {id:'cloudy',  name:'Облачно',    icon:'☁️',  ambientMod:0},
+  rain:    {id:'rain',    name:'Дождь',      icon:'🌧️', ambientMod:-3},
+  storm:   {id:'storm',   name:'Гроза',      icon:'⛈️',  ambientMod:-5},
+  snow:    {id:'snow',    name:'Снег',       icon:'❄️',  ambientMod:-10},
+  heat:    {id:'heat',    name:'Жара',       icon:'🌞',  ambientMod:+15},
+  dust:    {id:'dust',    name:'Пыльная буря',icon:'🌪️',ambientMod:+3},
+};
+
+const SEASONS = {
+  winter: {id:'winter', name:'Зима',  icon:'❄️',  ambientMod:-10},
+  spring: {id:'spring', name:'Весна', icon:'🌱',  ambientMod:0},
+  summer: {id:'summer', name:'Лето',  icon:'☀️',  ambientMod:+10},
+  autumn: {id:'autumn', name:'Осень', icon:'🍂',  ambientMod:-2},
+};
+const gd=(n,x)=>({n,p:Math.round(15*1.5**x),i:+(4*1.36**x).toFixed(1),h:+(.04*1.13**x).toFixed(2),s:1,d:6e4}),X=[];
+const GS=[...GPUS].sort((a,b)=>a.basePrice-b.basePrice),NG=GS.length;GS.forEach((g,k)=>{const o=gd(g.name,k*44/(NG-1));o.v=g.vram;o.w=g.powerWatts;o.s=g.formFactor=="3-Slot"?2:1;X.push(o)});
+[["Antminer S9",2e7,25,11],["Antminer S19",1.2e8,130,20],["Antminer S21",8e8,600,34]].forEach(a=>X.push({n:a[0],p:a[1],b:a[2],h:a[3],s:2,d:12e4,a:1}));
+const R=[{n:"Базовое помещение",s:10,p:0},{n:"Гараж",s:20,p:5e4},{n:"Подвал",s:40,p:3e6},{n:"Склад",s:80,p:2e8},{n:"Ангар",s:160,p:1e10},{n:"Дата-центр",s:400,p:5e11}];
+const C=Object.values(COOLERS).map(c=>({id:c.id,n:c.name,e:"",p:c.cost,c:c.cp,g:c.grp})).sort((a,b)=>a.c-b.c),SF=["","K","M","B","T","Qa","Qi","Sx","Sp"];
+const TT=["3G · 1 Мбит/с","ADSL · 8 Мбит/с","Оптика · 100 Мбит/с","Оптика · 500 Мбит/с","Гигабит · 1 Гбит/с","10 Гбит/с","40 Гбит/с","100 Гбит/с","Магистраль · 400 Гбит/с","Космос · 1 Тбит/с"],fb=n=>n>=100?fn(n):n>=1?n.toFixed(3):n>0?n.toFixed(6):"0",
+NW=[["🚗 Tesla снова принимает биткоин к оплате",9],["📈 ETF на биткоин одобрен регулятором",14],["🏛️ Страна добавила BTC в госрезервы",18],["🏢 Корпорация скупила ₿ на $2 млрд",8],["🏦 Крупный банк открыл торговлю BTC",7],["🚀 Биткоин обновил максимум месяца",11],["🛑 Китай снова запретил майнинг",-15],["🕵️ Хакеры взломали биржу: украдены тысячи ₿",-18],["⚖️ ЦБ ужесточает правила для криптовалют",-10],["🐋 Кит выбросил на рынок 10 000 ₿",-12],["🐦 Маск высмеял биткоин в твиттере",-7],["🔎 Власти начали проверку майнеров",-9]];
+const f=n=>{if(!Number.isFinite(n)||Number.isNaN(n))return"MAX";if(n<1e3)return"$"+ +n.toFixed(n<10?2:n<100?1:0);const i=Math.min(Math.floor(Math.log10(n)/3),8);return"$"+(n/10**(3*i)).toFixed(2)+SF[i]};
+const fn=n=>{if(!Number.isFinite(n)||Number.isNaN(n))return"MAX";if(n<1e3)return""+ +n.toFixed(n<10?2:n<100?1:0);const i=Math.min(Math.floor(Math.log10(n)/3),8);return(n/10**(3*i)).toFixed(2)+SF[i]};
+const ns=()=>({b:0,btc:0,bp:6e4,t:20,cl:0,oc:0,rm:0,g:{},q:{},k:{},dl:[],bt:0,god:0,mu:0,ni:0,vp:0,ram:0,od:0,nv:0,mb:0,nl:[],nt:now()+6e3,lt:now(),cp:Object.fromEntries(Object.entries(COINS).map(a=>[a[0],a[1].price])),coin:"BTC",pool:"pplns",w:"cloudy",wt:0,rp:0,rs:{},em:{},ach:{},hf:0,gn:0,rep:0,ln:[],dbt:0,sk:null,tk:null,ins:0,pv:0,du:0,fr:0,lw:0,ub:{},ha:0,cd:{},sx:1,inf:0,lc:0,wo:0}),mk=()=>({n:0,rn:0,c:100,r:0,o:0,s:0,m:1});
+let S=ns(),AC,HM,SA,DB,UID,SH={b:{}},su,LB=[],aw=0,bz=0,lp=0,ls=-1,hw=0,ow=0,cc=0,ct=0,rt=0,cw=-1,hs=0,HR=0,pt=0,pp=6e4,hv="0".repeat(30);
+try{const d=JSON.parse(localStorage.getItem("mm2"));if(d&&d.g)S={...S,...d}}catch(e){}
+const OL=S.lt;S.lt=now();S.nt=now()+6e3;S.nv=+S.nv||0;S.mb=+S.mb||0;S.ni=Math.min(S.ni|0,TT.length-1);S.vp=Math.min(S.vp|0,3);S.ram=Math.min(S.ram|0,6);S.od=+S.od||0;if(!Array.isArray(S.nl))S.nl=[];if(!Array.isArray(S.dl))S.dl=[];if(!(S.bp>0))S.bp=6e4;S.rm=Math.min(S.rm|0,R.length-1);S.dl=S.dl.filter(d=>d&&X[d.i]);
+for(const i in S.g){if(X[i])S.g[i]={...mk(),...S.g[i]};else delete S.g[i]}
+const sv=()=>{try{localStorage.setItem("mm2",JSON.stringify(S))}catch(e){}};
+function snd(a,d=.1,t="square",v=.05,b){if(S.mu)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const go=()=>{const o=AC.createOscillator(),g=AC.createGain(),T=AC.currentTime;o.type=t;o.frequency.setValueAtTime(a,T);if(b)o.frequency.exponentialRampToValueAtTime(b,T+d);g.gain.setValueAtTime(v,T);g.gain.exponentialRampToValueAtTime(.001,T+d);o.connect(g);g.connect(AC.destination);o.start(T);o.stop(T+d+.02)},u=navigator.userActivation;if(AC.state=="running")go();else if(!u||u.isActive)AC.resume().then(go).catch(()=>{})}catch(e){}}
+function tap(){snd(320+Math.random()*90,.15,"sine",.45,90);snd(1100+Math.random()*600,.08,"triangle",.3,400)}
+const seq=(a,t="sine",v=.07)=>a.forEach((x,i)=>i?setTimeout(()=>snd(x,.15,t,v),i*110):snd(x,.15,t,v)),SIL="data:audio/wav;base64,UklGRl4RAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YToRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+function hum(){if(!AC||AC.state!="running")return;if(!HM){const o=AC.createOscillator(),g=AC.createGain(),l=AC.createBiquadFilter();o.type="sawtooth";l.frequency.value=180;o.connect(l);l.connect(g);g.connect(AC.destination);g.gain.value=0;o.start();HM={o,g}}
+const v=S.mu||!HR||document.hidden?0:Math.min(.035,.008+Math.log10(1+HR)*.004),T=AC.currentTime;HM.g.gain.setTargetAtTime(v,T,.3);HM.o.frequency.setTargetAtTime(48+S.t*.9+Math.min(30,Math.log10(1+HR)*6),T,.3)}
+function unlock(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!="running")AC.resume().catch(()=>{});if(!S.mu&&!SA){SA=new Audio(SIL);SA.loop=true;SA.play().catch(()=>{SA=0})}}catch(e){}}
+["pointerdown","pointerup","touchstart","touchend","click","keydown"].forEach(e=>addEventListener(e,unlock,{passive:true,capture:true}));
+const sp=i=>Math.ceil(X[i].p*1.17**Math.max(0,(S.q[i]||0)-1)*.5),ic=()=>Math.round(800*6**S.ni),vc=()=>Math.round(3e3*8**S.vp),rc=()=>Math.round(1500*6**S.ram),gp=i=>Math.ceil(X[i].p*1.17**(S.q[i]||0)),cpz=j=>Math.ceil(C[j].p*1.17**(S.k[C[j].id]|0)),ck=()=>2.2**S.cl,clc=()=>Math.round(60*4**S.cl),occ=()=>Math.round(2500*5**S.oc),wc=i=>Math.ceil(X[i].p*.01*(S.g[i].n||1)),mc=i=>Math.ceil(X[i].p*.5*(S.g[i].n||1)),mm=ms=>{const s=Math.max(0,Math.ceil(ms/1e3));return(s/60|0)+":"+String(s%60).padStart(2,"0")};
+const VP=["Нет","VPN Lite","VPN Pro","VPN Max"],RM=["2 ГБ","4 ГБ","8 ГБ","16 ГБ","32 ГБ","64 ГБ","128 ГБ"],cap=()=>R[S.rm].s,used=()=>{let u=0;for(const i in S.g)u+=(S.g[i].n+S.g[i].rn)*X[i].s;S.dl.forEach(d=>u+=X[d.i].s);return u},free=()=>cap()-used(),sg=v=>(v<0?"−":"")+f(Math.abs(v)),im=n=>IMG.x[n]?'<img class=th src="'+IMG.x[n]+'" alt="">':"";
+const rnd=a=>()=>{a=a+1831565813|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),SB=i=>X[i].a?1+(rnd(cw*131+i*17+7)()*3|0):i==NG-1?1:Math.max(1,Math.round(9-i*9.8/NG+rnd(cw*131+i*17+7)()*4)),SL=i=>SB(i)-((DB?SH.b:S.sb||{})[i]||0),sc=()=>{let v=S.b+S.btc*S.bp;for(const i in S.g)v+=sp(i)*(S.g[i].n+S.g[i].rn);return Number.isFinite(v)?v:0};
+function ssub(){if(!DB)return;su&&su();SH={b:{}};su=DB.doc("shop/w"+cw).onSnapshot(s=>{SH={b:(s.exists&&s.data().b)||{}};upd()},()=>{})}
+async function claim(i){if(!DB){if(SL(i)<1)return 0;S.sb[i]=(S.sb[i]||0)+1;return 1}
+const r=DB.doc("shop/w"+cw);for(let k=0;k<4;k++){const a=await r.acquire({holder:UID,ttlMs:3e3});if(!a.acquired){await new Promise(z=>setTimeout(z,300+Math.random()*400));continue}
+const s=await r.get(),b=(s.exists&&s.data().b)||{};if(SB(i)-(b[i]||0)<1)return 0;const n={b:{[i]:(b[i]||0)+1}};s.exists?await r.update(n):await r.set(n);return 1}return -1}
+async function lbp(f){const t=now();if(!DB||!UID||!S.nm||(!f&&t-lp<6e4))return;const v=sc();if(v===ls&&!f)return;lp=t;ls=v;try{await DB.doc("lb/"+UID).set({n:S.nm,s:v,t})}catch(e){}}
+function rlb(){$("lbs").textContent=!DB?"📡 Офлайн — таблица и общий склад работают в опубликованной версии (нужен вход)":S.nm?"✅ Результат обновляется сам: деньги + ₿ + оборудование":"✏️ Введите ник, чтобы попасть в таблицу";
+$("lb").innerHTML=LB.map((r,k)=>`<div class="${r.id==UID?"me":""}"><span>${["🥇","🥈","🥉"][k]||k+1+"."} ${esc(r.n)}</span><b>${f(+r.s)}</b></div>`).join("")||"<small>Пока никого — будьте первым!</small>"}
+function L(m,c=""){const l=$("log"),d=document.createElement("div");d.className=c;d.textContent=new Date().toTimeString().slice(0,5)+" "+m;l.prepend(d);while(l.children.length>25)l.lastChild.remove()}
+function calc(){const T=now(),oi=(1+.3*S.oc)*(1+.4*S.ni)*(1+.2*S.vp)*(1+.25*S.ram),oh=1+.15*S.oc,th=S.t>=80+(RB().thr||0)?.5:1,ou=S.od>T,df=(1+(S.mb||0)/M0)**-.5;let inc=0,bt=0,hr=0,ht=0,cl=0,lt=0,pw=0;
+for(const i in S.g){const g=S.g[i],c=X[i];if(!g.n)continue;pw+=g.n*(c.w||300*c.s);const e=.5+.5*g.c/100,m=e*(g.o>T?1.15:1)*oi*th*(g.m||1);
+if(c.a){bt+=g.n*c.b*YA*m*df;lt+=g.n*c.b*YA*6e4*.6*oh*df;hr+=g.n*c.b*e*.5}else{bt+=g.n*c.i/6e4*YF*m*df;lt+=g.n*c.i*YF*.45*oh*df;hr+=g.n*c.i*e*.4}
+ht+=g.n*c.h*oh*(1+.5*(1-g.c/100))*(1+.5*S.du)}
+C.forEach(c=>cl+=(S.k[c.id]|0)*c.c);const rb=RB(),mu=(1+rb.hash+.05*(S.em.overclocker|0)+rb.oc+.01*Object.keys(S.ach).length)*(1+.02*(S.gn|0))*(1+(S.rep|0)/1e4)*PM()*Math.min(1,LIM()/Math.max(1,pw)),cm=6e4/COINS[S.coin].price*COINS[S.coin].usdPerMH/.1,bl=Math.max(.2,1-rb.bill-.05*(S.em.lawyer|0));return{pw,inc,ou,df,b0:ou?0:bt*mu,bt:ou?0:bt*mu*cm,hr:ou?0:hr*mu,lt:lt*bl+(S.ins?FV()*.01/3600:0),ib:.04*8**S.rm*bl,net:S.god?-5:ht-cl*(1+rb.cool)*(S.wo>T?.2:1)}}
+function burn(i,m){const a=Object.keys(S.g).filter(k=>S.g[k].n>0);if(!a.length)return;
+if(i==null){const w=a.map(k=>S.g[k].n*(1+k*.08));let r=Math.random()*w.reduce((x,y)=>x+y),k=0;while(k<a.length-1&&r>w[k])r-=w[k++];i=a[k]}
+const g=S.g[i];g.n--;if(!g.n&&!g.rn)delete S.g[i];else if(g.n)g.c=Math.min(100,g.c*(g.n+1)/g.n);
+L("🔥 "+(m||"ПЕРЕГРЕВ")+"! Сгорела "+X[i].n+"!","r");snd(420,.9,"sawtooth",.35,35);seq([300,200,120],"square",.3);if(S.ins){const p=X[i].p*.5;S.b+=p;L("📄 Страховка выплатила "+f(p),"g")}S.q[i]=Math.max(0,(S.q[i]||0)-1);bf()}
+function bf(){const k=Object.keys(S.g),r=i=>{const g=S.g[i],c=X[i];return`${im(c.n)}${c.a?"📟":"🖥️"} ${c.n} <span class=n>x${g.n+(g.rn?" (+"+g.rn+" 🔧)":"")}</span>`};
+$("farm").innerHTML=k.map(i=>`<div class="it${i==NG-1?" gold":""}" data-i="${i}"><b>${r(i)}</b><button data-s="${i}"></button><small class=cs></small><div class=bar><i></i></div></div>`).join("")||"<small>Пусто — купите оборудование в «Интернет»</small>";
+$("ms").innerHTML=k.map(i=>`<div class=it data-i="${i}"><b>${r(i)}</b><small class=cs></small><div class=acts><button></button><button></button></div></div>`).join("")||"<small>Нет оборудования</small>"}
+function bd0(){if(S.sw!==cw){S.sw=cw;S.sb={}}ssub();const r=rnd(cw*7919+13),a=[],s=[];while(a.length<8){const i=a.length<2?r()*(NG/5|0)|0:r()*NG|0;if(!a.includes(i))a.push(i)}
+while(s.length<2){const i=NG+(r()*3|0);if(!s.includes(i))s.push(i)}
+a.sort((x,y)=>X[x].p-X[y].p);
+$("ds").innerHTML=a.concat(s).map(i=>{const c=X[i];return`<div class="it${i==NG-1?" gold":""}"><b>${im(c.n)}${c.a?"📟":"🎮"} ${c.n}</b><button data-i="${i}"></button><small>${c.a?"₿"+fb(c.b*YA)+"/с · 🔥 +"+c.h+"°/с · 2 слота · 🚚 2 мин · ⚠️ риск возгорания":"₿"+fb(c.i*YF/6e4)+"/с · 🔥 +"+c.h+"°/с · "+c.v+"ГБ · "+c.w+"Вт · 🚚 1 мин"}<span class=sk></span></small></div>`}).join("")}
+function upd(x=calc()){const t=S.t,T=now(),fr=free(),nt=x.inc-x.lt-x.ib,nx=R[S.rm+1];HR=x.hr;
+$("bal").textContent=f(S.b);$("bt").textContent="₿"+fb(S.btc);$("inc").textContent="₿"+fb(x.bt);$("tp").textContent=t.toFixed(1)+"°C";
+$("sub").textContent="⚡"+fn(x.hr)+" MH/s · ₿+"+fb(x.bt)+"/с · 🌡️"+(x.net>0?"+":"−")+fn(Math.abs(x.net))+"°/с · 🧾−"+f(x.lt+x.ib)+"/с · "+WX();
+$("tf").style.width=(t-20)/.85+"%";$("tf").style.background=t>=80?"var(--r)":t>=60?"var(--y)":"var(--g)";
+$("wn").textContent=t>=90&&!S.god?"☠️ КРИТИЧНО! Карта сгорит через "+Math.ceil(30-S.bt)+" с":t>=80?"🔥 ТРОТТЛИНГ! Доход −50%":"";
+if(x.ou)$("wn").textContent="🌐 Нет интернета! Майнинг остановлен: "+Math.ceil((S.od-T)/1e3)+" с"+($("wn").textContent?"\n"+$("wn").textContent:"");$("cv").textContent="⛏️ Клик: +"+f(ck());
+$("uc").textContent="⚡ Клик ×2.2 (ур. "+S.cl+") — "+f(clc());$("uc").disabled=!Number.isFinite(clc())||S.b<clc();
+$("uo").textContent="🚀 Разгон +30% доход / +15% тепло (ур. "+S.oc+") — "+f(occ());$("uo").disabled=!Number.isFinite(occ())||S.b<occ();
+Q("#ds button").forEach(b=>{const i=b.dataset.i,p=gp(i),k=SL(i);b.textContent=k<1?"❌ Раскуплено":fr<X[i].s?"🚫 Нет места":f(p);b.disabled=k<1||!Number.isFinite(p)||S.b<p||fr<X[i].s;b.parentNode.querySelector(".sk").textContent=" · 📦 "+Math.max(0,k)+" шт."});
+Q("#cs button").forEach(b=>{const j=b.dataset.j,p=cpz(j);b.textContent=f(p);b.disabled=!Number.isFinite(p)||S.b<p;$("k"+j).textContent="x"+(S.k[C[j].id]|0)});
+Q("#farm .it,#ms .it").forEach(e=>{const i=e.dataset.i,g=S.g[i];if(!g)return;const r=g.r>T&&g.rn>0,bi=e.querySelector(".bar i"),[w,m]=e.querySelectorAll("button"),sb=e.querySelector("[data-s]");if(sb){sb.textContent="💸 +"+f(sp(i));sb.disabled=!g.n}
+if(bi){bi.style.width=(g.n?g.c:100)+"%";bi.style.background=!g.n||g.c>60?"var(--g)":g.c>30?"var(--y)":"var(--r)"}
+e.querySelector(".cs").textContent=(g.n?"Состояние "+Math.round(g.c)+"%"+(g.o>T?" ✨+15%":""):"")+(r?(g.n?" · ":"")+"🔧 У мастера ("+g.rn+" шт.) "+mm(g.r-T):"");
+if(w&&m){w.textContent="🧽 Протереть +5% "+f(wc(i));w.disabled=!g.n||g.c>99||S.b<wc(i);m.textContent="🔧 До 100% · 5 мин "+f(mc(i));m.disabled=!g.n||r||S.b<mc(i)}});
+$("rn").textContent="🏠 "+R[S.rm].n+" · слоты "+used()+"/"+cap()+" · ⚡ "+fn(x.pw)+"/"+fn(LIM())+" Вт · 🌫️ пыль "+Math.round(S.du*100)+"%";$("ri").textContent=$("rn").textContent;
+$("ru").textContent=nx?"⬆️ "+nx.n+" ("+nx.s+" слотов) — "+f(nx.p):"✅ Максимальное помещение";$("ru").disabled=!nx||S.b<nx.p;
+const nn=TT[S.ni+1];$("ii").innerHTML="📶 <b>"+TT[S.ni]+"</b> · VPN: "+VP[S.vp]+"<br><small>Добыча ×"+((1+.4*S.ni)*(1+.2*S.vp)).toFixed(2)+" от интернета</small>";$("iu").textContent=nn?"⬆️ "+nn+" (+40% к добыче) — "+f(ic()):"✅ Максимальная скорость";$("iu").disabled=!nn||S.b<ic();$("iv").textContent=S.vp<3?"🔒 "+VP[S.vp+1]+" (+20% к интернету) — "+f(vc()):"✅ VPN: максимум";$("iv").disabled=S.vp>=3||S.b<vc();$("ur").textContent=S.ram<6?"🧠 ОЗУ "+RM[S.ram]+" → "+RM[S.ram+1]+" (+25% к добыче) — "+f(rc()):"✅ ОЗУ: максимум ("+RM[6]+")";$("ur").disabled=S.ram>=6||S.b<rc();
+$("dl").innerHTML=S.dl.map(d=>"📦 "+X[d.i].n+" — "+mm(d.at-T)).join("<br>")||"<small>Нет заказов в пути</small>";
+$("nx").textContent=mm(6e5-T%6e5);$("bl").innerHTML="🌐 Интернет: −"+f(x.ib)+"/с<br>💡 Электричество: −"+f(x.lt)+"/с<br>📉 Сложность сети: ×"+(1/x.df).toFixed(2)+"<br><small>Не хватает $ — ₿ продаётся автоматически</small>";
+$("bp").innerHTML=S.coin+" 1 = <b>"+f(S.bp)+"</b> "+(S.bp>=pp?"▲":"▼")+"<br>В хранилище: ₿"+fb(S.btc)+" ≈ "+f(S.btc*S.bp);
+$("dg").textContent="♾️ Бессмертное охлаждение: "+(S.god?"ВКЛ":"ВЫКЛ");$("mu").textContent=S.mu?"🔇":"🔊";un(x)}
+function nr(){$("nl").innerHTML=S.nl.map(n=>"<div><small>"+n[0]+"</small> "+n[1]+"</div>").join("")||"<small>Пока тишина…</small>";$("nw").textContent=S.nl[0]?"📰 "+S.nl[0][1]:""}
+function ne(){ev();ev2();const o=Math.random()<.05,n=o?["🌐 Власти отключили интернет в регионе — майнинг остановлен",0]:NW[Math.random()*NW.length|0];if(o)S.od=now()+3e4+Math.random()*3e4;S.nv=(S.nv||0)+Math.log(1+(Math.random()<.65?1:-.6)*n[1]*(.6+Math.random()*.8)/100);S.nt=now()+2e4+Math.random()*2e4;S.nl.unshift([new Date().toTimeString().slice(0,5),n[0]]);S.nl.length=Math.min(S.nl.length,6);seq(o?[]:n[1]>0?[988,1319]:[600,450],"triangle",n[1]<0?.2:.07);nr();sv()}
+function tick(){const t=now(),dt=Math.min((t-S.lt)/1e3,2)*(S.sx||1);S.lt=t;
+for(const i in S.g){const g=S.g[i];if(g.r&&g.r<=t){const rn=g.rn||g.n;g.c=rn?(g.c*g.n+100*rn)/(g.n+rn):100;g.n+=rn;g.rn=0;g.r=0;g.o=t+3e5;g.s=1;L("🔧 "+X[i].n+" x"+rn+" вернулась от мастера: 100% и +15% к доходу","g");seq([523,659,784]);bf()}if(g.s&&g.o<=t)g.s=0}
+const D=S.dl.filter(d=>d.at<=t);if(D.length){S.dl=S.dl.filter(d=>d.at>t);D.forEach(d=>{const g=S.g[d.i]||(S.g[d.i]=mk());{const q=Math.random(),k=q<.55?0:q<.85?1:q<.97?2:3,gm=[1,1.05,1.12,1.2][k],uc=d.u?40+Math.random()*30:100;g.m=((g.m||1)*g.n+gm)/(g.n+1);g.c=(g.c*g.n+uc)/(g.n+1);if(k>1)L((k>2?"💎 Платиновая ":"🥇 Золотая ")+X[d.i].n+" (+"+Math.round((gm-1)*100)+"%)","g")}if(g.o>t)g.o=t+(g.o-t)*g.n/(g.n+1);g.n++;L("📦 Доставлено: "+X[d.i].n,"g")});seq([520,780,1040]);bf();sv()}
+const W=Math.floor(t/6e5);if(W!==cw){cw=W;bd();L("🛒 DMS: новый ассортимент и склад","g");seq([660,990,1320],"triangle")}
+ex(t,dt);const x=calc();S.b=Math.min(1e300,S.b-(x.lt+x.ib)*dt);S.btc=Math.min(1e300,S.btc+x.bt*dt);S.mb+=x.b0*dt;if(S.b<0){const q=Math.min(S.btc,-S.b/S.bp);S.btc-=q;S.b=Math.max(0,S.b+q*S.bp)}S.t=Math.max(AM(),Math.min(105,S.t+x.net*dt));
+let kk=0;if(S.nv){kk=S.nv*Math.min(1,dt/15);S.nv-=kk}for(const c in COINS){const o=COINS[c],v=Math.sqrt(o.vol/.02);S.cp[c]=Math.max(o.price/3,Math.min(o.price*4,S.cp[c]*Math.exp(kk)*(1+((Math.random()-.5)*.04*v+(o.price-S.cp[c])/o.price*.01)*dt)))}S.bp=S.cp[S.coin];if(t>=S.nt)ne();if(t-pt>1e4){if(S.em.trader&&S.btc>0&&S.bp>=pp*1.02){const q=S.btc*S.bp;S.b+=q*(1-xf(q));S.btc=0;L("📈 Трейдер продал по "+f(S.bp),"g")}pp=S.bp;pt=t}
+for(const i in S.g){const g=S.g[i];if(g.n>0)g.c=Math.max(0,g.c-dt*(g.s?.08:.16)*(S.t>70?1.5:1))}
+if(!S.god)for(const i in S.g){const g=S.g[i];if(X[i].a&&g.n>0&&Math.random()<dt*g.n*5e-4*RB().risk*Math.max(0,(S.t-40)/10)*(2-g.c/100)){burn(i,"ВОЗГОРАНИЕ");break}}
+if(!S.god&&S.t>=90){S.bt+=dt;if(S.bt>=30){S.bt=0;burn()}}else S.bt=0;
+const h=S.t>=80,cr=h&&S.t>=90&&!S.god;if(h&&t-aw>(cr?1400:5e3)){aw=t;seq(cr?[1000,700,1000,700]:[880,660,880],"sawtooth",cr?.35:.25)}hw=h;if(x.ou&&!ow){seq([500,400,300,200],"sawtooth",.3);L("🌐 Интернет отключён — майнинг остановлен","r")}else if(!x.ou&&ow){seq([400,600,800,1000],"triangle");L("🌐 Интернет вернулся — майнинг идёт","g")}ow=x.ou;hum();upd(x)}
+const HX="0123456789abcdef";
+function hxt(){const p=hs>0?1:Math.min(.4,.03+Math.log10(1+HR)*.03);if(hs>0)hs--;hv=[...hv].map(c=>Math.random()<p?HX[16*Math.random()|0]:c).join("");$("hx").textContent="0x"+hv;$("mine").style.setProperty("--sp",(hs>0?.3:Math.max(.6,3-Math.log10(1+HR)*.4))+"s")}
+Q("button[data-t]").forEach(b=>b.onclick=()=>{Q('[data-g="'+b.dataset.g+'"]').forEach(e=>e.classList.toggle("on",e.dataset.t==b.dataset.t));b.dataset.t=="h"?seq([880,660,880,660]):snd(620,.05,"sine",.05);Q(".main")[0].scrollTop=0});
+$("mine").onclick=e=>{const cr=Math.random()<.05+(S.rep|0)*5e-4,v=ck()*(cr?5:1),el=$("mine"),r=el.getBoundingClientRect(),p=document.createElement("span");S.b=Math.min(1e300,S.b+v);hs=12;tap();
+p.className="pp";p.textContent="+"+f(v);p.style.left=(e.clientX-r.left-20)+"px";p.style.top=(e.clientY-r.top-20)+"px";el.appendChild(p);setTimeout(()=>p.remove(),800);upd()};
+$("blow").onclick=()=>{S.t=Math.max(AM(),S.t-4);S.du=Math.max(0,S.du-.1);snd(300,.35,"sawtooth",.04,120);upd()};
+$("uc").onclick=()=>{const p=clc();if(Number.isFinite(p)&&S.b>=p){S.b-=p;S.cl++;seq([600,800]);upd();sv()}};
+$("uo").onclick=()=>{const p=occ();if(Number.isFinite(p)&&S.b>=p){S.b-=p;S.oc++;seq([300,450,600]);L("🚀 Разгон: уровень "+S.oc,"g");upd();sv()}};
+$("ds").onclick=async e=>{const b=e.target.closest("button");if(!b||bz)return;const i=+b.dataset.i,p=gp(i),c=X[i];if(!Number.isFinite(p)||S.b<p||free()<c.s||SL(i)<1)return snd(150,.15,"sawtooth");
+bz=1;S.b-=p;upd();let k;try{k=await claim(i)}catch(e){k=-1}bz=0;if(k!=1){S.b+=p;L(k?"🛒 DMS: магазин недоступен, попробуйте ещё раз":"🛒 "+c.n+": успели раскупить!","r");seq([300,200],"sawtooth",.25);upd();return}
+S.q[i]=(S.q[i]||0)+1;S.dl.push({i,at:now()+c.d});L("🚚 DMS: "+c.n+" в пути ("+c.d/6e4+" мин)");seq([520,780]);upd();sv()};
+$("cs").onclick=e=>{const b=e.target.closest("button");if(!b)return;const j=+b.dataset.j,p=cpz(j);if(!Number.isFinite(p)||S.b<p)return snd(150,.15,"sawtooth");S.b-=p;S.k[C[j].id]=(S.k[C[j].id]|0)+1;seq([440,660]);upd();sv()};
+$("ru").onclick=()=>{const n=R[S.rm+1];if(!n||S.b<n.p)return snd(150,.15,"sawtooth");S.b-=n.p;S.rm++;L("🏠 Новое помещение: "+n.n+" ("+n.s+" слотов)","g");seq([440,660,880]);upd();sv()};
+Q("button[data-x]").forEach(b=>b.onclick=()=>{const a=b.dataset.x,p=a.slice(1)/100;
+if(a[0]=="b"){const m=S.b*p;if(!(m>=1))return snd(150,.15,"sawtooth");S.btc+=m*(1-xf(m))/S.bp;S.b-=m}
+else{const q=S.btc*p;if(!(q>0))return snd(150,.15,"sawtooth");S.b=Math.min(1e300,S.b+q*S.bp*(1-xf(q*S.bp)));S.btc-=q}a[0]=="s"?seq([880,1175,1760],"triangle"):snd(520,.1,"sine");upd();sv()});
+$("ms").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const i=b.closest(".it").dataset.i,g=S.g[i];
+if(b===b.parentNode.firstChild){if(S.b<wc(i))return snd(150,.15,"sawtooth");S.b-=wc(i);g.c=Math.min(100,g.c+5);snd(900,.1,"sine",.06,1400)}
+else{if(S.b<mc(i))return snd(150,.15,"sawtooth");S.b-=mc(i);g.rn=(g.rn||0)+g.n;L("🔧 "+X[i].n+" x"+g.n+" ушла к мастеру на 5 минут");g.n=0;g.c=100;g.r=now()+3e5;snd(200,.25,"square",.06,120)}
+bf();upd();sv()};
+$("rs").onclick=()=>{if(!rt){seq([700,500],"square",.2);$("rs").textContent="⚠️ Нажмите ещё раз для сброса";rt=setTimeout(()=>{rt=0;$("rs").textContent="🗑️ Сбросить прогресс"},4e3);return}
+clearTimeout(rt);rt=0;seq([400,300,200],"sawtooth");$("rs").textContent="🗑️ Сбросить прогресс";const m=S.mu,nm=S.nm;S=ns();S.mu=m;S.nm=nm;ls=-1;$("log").innerHTML="";nr();bd();bf();upd();sv();rlb();lbp(1)};
+$("mu").onclick=()=>{S.mu^=1;upd();sv();snd(600,.1,"sine")};
+$("ti").onclick=()=>{snd(900,.03,"triangle",.04);const t=now();cc=t-ct<1500?cc+1:1;ct=t;if(cc>=7){cc=0;$("pw").classList.add("on");$("pi").value="";$("pi").focus()}};
+const PH="fed4d850d0b66eb52f20de602f23ddeae6d981bae53f9528d21839c179bea94a",sha=async s=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,"0")).join("");
+$("pi").oninput=async e=>{const v=e.target.value.trim().toLowerCase();if(v.length<4)return;let h="";try{h=await sha("msim|"+v)}catch(x){}if(h===PH&&$("pw").classList.contains("on")){$("pw").classList.remove("on");$("pi").blur();$("dv").classList.add("on");S.dv=1;sv();rlb();seq([440,660,880,1320],"triangle");upd()}};
+$("px").onclick=()=>$("pw").classList.remove("on");
+$("pw").onclick=e=>{if(e.target===$("pw"))$("pw").classList.remove("on")};
+$("dv").onclick=e=>{const a=e.target.dataset.d;if(!a)return;
+if(a=="x")$("dv").classList.remove("on");
+else if(a=="m1")S.b=Math.min(1e300,S.b+1e6);else if(a=="m2")S.b=Math.min(1e300,S.b+1e10);else if(a=="cool")S.t=20;else if(a=="god")S.god^=1;
+else if(a=="fix")for(const i in S.g){S.g[i].n+=(S.g[i].rn||0);S.g[i].rn=0;S.g[i].c=100;S.g[i].r=0}
+else if(a=="all")X.forEach((c,i)=>{if(c.a)return;const g=S.g[i]||(S.g[i]=mk());g.c=(g.c*g.n+100)/(g.n+1);g.n++});
+else if(a=="dlv")S.dl.forEach(d=>d.at=0);
+else if(a=="rm")S.rm=Math.min(R.length-1,S.rm+1);
+snd(700,.1,"sine");bf();upd();sv()};
+$("farm").onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.s,g=S.g[i];if(!g||!g.n)return;const p=sp(i);S.b=Math.min(1e300,S.b+p);S.q[i]=Math.max(0,(S.q[i]||0)-1);g.n--;if(!g.n&&!g.rn)delete S.g[i];L("💸 Продана "+X[i].n+" за "+f(p)+" (50% цены)","g");snd(500,.12,"triangle");bf();upd();sv()};
+$("iu").onclick=()=>{const p=ic();if(!TT[S.ni+1]||S.b<p)return snd(150,.15,"sawtooth");S.b-=p;S.ni++;L("📶 Интернет: "+TT[S.ni],"g");seq([440,660,880]);upd();sv()};
+$("ur").onclick=()=>{const p=rc();if(S.ram>=6||S.b<p)return snd(150,.15,"sawtooth");S.b-=p;S.ram++;L("🧠 ОЗУ "+RM[S.ram]+": видеокарты работают быстрее","g");seq([500,700,900,1200],"square");upd();sv()};
+$("iv").onclick=()=>{const p=vc();if(S.vp>=3||S.b<p)return snd(150,.15,"sawtooth");S.b-=p;S.vp++;L("🔒 "+VP[S.vp]+": интернет быстрее","g");seq([660,880,1100]);upd();sv()};
+$("nw").onclick=()=>Q("nav [data-t=d],.sub [data-t=x]").forEach(b=>b.click());
+$("cs").innerHTML=C.map((c,j)=>`<div class=it><b>${c.e} ${c.n} <span class=n id=k${j}></span></b><button data-j="${j}"></button><small>❄️ −${c.c}°/с · ${c.g}</small></div>`).join("");
+Q("[data-p]").forEach(h=>IMG[h.dataset.p]&&h.insertAdjacentHTML("afterbegin",'<img class=hd src="'+IMG[h.dataset.p]+'" alt="">'));
+IMG.card&&($("ci").innerHTML='<img src="'+IMG.card+'" alt="">');
+let SS=SEASONS.winter,AMB=0,ac0=0;const BR={energy:"⚡",cryo:"🧊",quantum:"⚛️",security:"🛡️"},ec=k=>Math.ceil(EMPLOYEES[k].baseCost*1.8**(S.em[k]|0)),AM=()=>Math.max(5,20+AMB),WX=()=>WEATHER[S.w].icon+SS.icon+" "+(AMB>0?"+":"")+AMB+"°",PM=()=>{const p=POOLS[S.pool]||POOLS.pplns;return p.mult*(S.pool=="solo"?(Math.random()<.2?5:0):1)},
+ach=id=>{if(S.ach[id])return;S.ach[id]=1;S.rep=(S.rep|0)+10;L("🏅 Достижение: "+ACHIEVEMENTS.find(a=>a.id==id).name,"g");seq([660,880,1320],"triangle")};
+function RB(){const o={hash:0,cool:0,risk:1,bill:0,oc:0};for(const k in S.rs){const r=RESEARCH[k],n=+(r.desc.match(/\d+/)||[0])[0]/100;if(r.branch=="quantum")o.hash+=n;else if(r.branch=="cryo")o.cool+=n;else if(/риск/.test(r.desc))o.risk*=1-n;else if(k[0]=="e")o.bill+=n;else if(k=="bios1")o.oc+=n;else if(k=="bios3")o.hash+=.1;else if(k=="bios2")o.thr=5;else o.bill+=({stealth:.1})[k]||0}return o}
+function ev(){const q=Math.random();if(q<.08){if(Math.random()<.7**(S.em.guard|0)){const l=S.b*.03;S.b-=l;L("🕵️ Кража: −"+f(l),"r")}else L("💂 Сторож отбил кражу","g")}else if(q<.14){if(Math.random()<.6**(S.em.cyber|0)*RB().risk){const l=S.btc*.15;S.btc-=l;L("💻 Хакеры украли "+fn(l)+" "+S.coin,"r")}else{ach("survived_hack");L("🛡️ Хакерская атака отбита","g")}}else if(q<.18&&S.pool=="dark"){const l=S.b*.05;S.b-=l;L("🏛️ Налоговая оштрафовала на "+f(l),"r")}}
+function ex(t,dt){ex2(t,dt);if(t>S.wt){S.wt=t+12e4+Math.random()*12e4;const k=Object.keys(WEATHER);S.w=k[Math.random()*k.length|0];L(WEATHER[S.w].icon+" Погода: "+WEATHER[S.w].name)}
+SS=SEASONS[Object.keys(SEASONS)[Math.floor(t/9e5)%4]];AMB=Math.round((SS.ambientMod+WEATHER[S.w].ambientMod)/2);S.rp+=Math.pow(1+HR,.6)*.02*(1+.1*(S.em.scientist|0))*dt;const e=S.em;
+if(e.cleaner&&S.t>AM()+10)S.t-=e.cleaner*.4*dt;if(e.ai)for(const i in S.g)S.g[i].c=Math.min(100,S.g[i].c+dt*.15*e.ai);
+if(t-ac0>2e3){ac0=t;let n=0;for(const i in S.g)n+=S.g[i].n;const v=sc();[[n>=1,"first_card"],[n>=10,"ten_cards"],[n>=100,"hundred_cards"],[v>=1e6,"first_million"],[v>=1e9,"first_billion"],[S.t>=85,"hot_day"],[S.hf>=1,"prestige1"],[S.hf>=5,"prestige5"],[S.lw>=1e6,"launderer"],[S.coin=="AINET"&&n>=5,"ai_whale"]].forEach(a=>a[0]&&ach(a[1]))}}
+function un(x){$("rp").textContent=fn(S.rp);Q("#rl button").forEach(b=>{const r=RESEARCH[b.dataset.r],o=S.rs[r.id],lk=r.req&&!S.rs[r.req];b.textContent=o?"✅":lk?"🔒":"🔬 "+fn(r.cost);b.disabled=o||lk||S.rp<r.cost});
+Q("#el button").forEach(b=>{const k=b.dataset.e,p=ec(k);b.textContent=f(p);b.disabled=S.b<p;b.parentNode.querySelector(".n").textContent="ур. "+(S.em[k]|0)});
+Q("#cn button").forEach(b=>b.classList.toggle("on",b.dataset.c==S.coin));Q("#pl button").forEach(b=>b.classList.toggle("on",b.dataset.p==S.pool));
+Q("#al span").forEach(e=>e.closest(".it").style.opacity=S.ach[e.dataset.a]?1:.4);$("ac").textContent=Object.keys(S.ach).length+"/"+ACHIEVEMENTS.length;
+$("pr").textContent="🔁 Хардфорк: +"+Math.floor(Math.sqrt(sc()/1e5))+" Генезис (всего "+(S.gn|0)+", +2% каждый) — от "+f(1e9);$("pr").disabled=sc()<1e9;un2(x)}
+$("rl").innerHTML=Object.values(RESEARCH).map(r=>`<div class=it><b>${BR[r.branch]} ${r.name}</b><button data-r="${r.id}"></button><small>${r.desc}</small></div>`).join("");
+$("el").innerHTML=Object.values(EMPLOYEES).map(e=>`<div class=it><b>${e.name} <span class=n></span></b><button data-e="${e.id}"></button><small>${e.desc}</small></div>`).join("");
+$("cn").innerHTML=Object.keys(COINS).map(k=>`<button data-c="${k}">${k}</button>`).join("");$("pl").innerHTML=Object.values(POOLS).map(p=>`<button data-p="${p.id}">${p.name.split(" ")[0]}</button>`).join("");
+$("al").innerHTML=ACHIEVEMENTS.map(a=>`<div class=it><b><span data-a="${a.id}">🏅</span> ${a.name}</b><small>${a.desc}</small></div>`).join("");
+$("rl").onclick=e=>{const b=e.target.closest("button"),r=b&&RESEARCH[b.dataset.r];if(!r||b.disabled)return;S.rp-=r.cost;S.rs[r.id]=1;L("🔬 Изучено: "+r.name,"g");seq([500,700,900]);upd();sv()};
+$("el").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const k=b.dataset.e,p=ec(k);S.b-=p;S.em[k]=(S.em[k]|0)+1;L("👷 Нанят: "+EMPLOYEES[k].name+" (ур. "+S.em[k]+")","g");seq([520,780]);upd();sv()};
+$("cn").onclick=e=>{const k=e.target.dataset.c;if(!k||k==S.coin)return;const v=S.btc*S.bp;S.b+=v*(1-xf(v));S.btc=0;S.coin=k;S.bp=S.cp[k];L("🪙 Майнинг: "+COINS[k].name,"g");seq([600,800]);upd();sv()};
+$("pl").onclick=e=>{const k=e.target.dataset.p;if(!k)return;S.pool=k;seq([500,650]);upd();sv()};
+$("pr").onclick=()=>{if(sc()<1e9)return;const o={mu:S.mu,nm:S.nm,hf:(S.hf|0)+1,ach:S.ach,gn:(S.gn|0)+Math.floor(Math.sqrt(sc()/1e5)),rep:S.rep};S=Object.assign(ns(),o);ls=-1;$("log").innerHTML="";nr();bd();bf();upd();sv()};
+const LIM=()=>cap()*400+(S.rs.solar?500:0)+(S.rs.wind?2e3:0)+(S.rs.nuclear?5e4:0)+(S.rs.fusion?5e5:0),FV=()=>{let v=0;for(const i in S.g)v+=X[i].p*S.g[i].n;return v},dc=()=>Math.ceil(FV()*.002)+100,lc=()=>Math.max(1e3,sc()*.5),Ls=l=>l.a*(1+l.r*Math.min(1,(now()-l.t)/3e5)),cdl=k=>Math.max(0,(S.cd[k]||0)-now()),sh=x=>(x.hr||0)/(1e5*COINS[S.coin].usdPerMH/.1/x.df),pp1=()=>S.pv?600+FV()*.3:150+FV()*.1;
+let UL=[];function bd(){bd0();bu()}
+function bu(){const r=rnd(cw*4057+29),a=[0,0,0].map(()=>({i:NG*.2*(1+2.5*r())|0}));a.push({i:NG*.85+NG*.15*r()|0,au:1});UL=a.map((o,k)=>{const i=Math.min(NG-1,o.i);return{i,p:Math.ceil(X[i].p*(o.au?.75:.6)),k:cw*10+k,au:o.au}});
+$("us").innerHTML=UL.map((u,k)=>`<div class=it><b>${u.au?"🔨":"♻️"} ${X[u.i].n}</b><button data-u="${k}"></button><small>${u.au?"Аукцион · риск 25%":"Б/у · риск брака 18%, сгореть 12%"}</small></div>`).join("")}
+function ev2(){const q=Math.random(),k=Object.keys(COINS),c=k[Math.random()*k.length|0];
+if(q<.08){if((S.pv|0)>=2)L("🔋 Скачок напряжения погашен ИБП","g");else if(Math.random()<(S.pv?.25:.5))burn(null,"СКАЧОК НАПРЯЖЕНИЯ");else L("⚡ Скачок напряжения — пронесло")}
+else if(q<.16){const u=Math.random()<.5;S.cp[c]=Math.max(COINS[c].price/3,Math.min(COINS[c].price*4,S.cp[c]*(u?3:.4)));L("📰 Твит Илона: "+(u?"памп "+c+" ×3!":"дамп "+c+" −60%!"),u?"g":"r")}
+else if(q<.24){if(S.fr&&S.rs.stealth)L("🛡️ Налоговая проверка — прикрытие сработало","g");else{const z=Math.min(S.b*.1,Math.max(5e4,sc()*.01));S.b-=z;L("🏛️ РЕЙД НАЛОГОВОЙ! Штраф "+f(z),"r")}}
+else if(q<.32){if(Math.random()<.5){S.du=Math.min(1,S.du+.8);L("🌪️ Пыльная буря: +80% пыли","r")}else{S.wo=now()+6e4;L("🚰 Отключение воды: охлаждение почти встало на минуту","r")}}
+}
+function ex2(t,dt){S.du=Math.min(1,Math.max(0,S.du+dt*.0015-(S.em.cleaner|0)*.003*dt));
+for(let k=S.ln.length;k--;){const l=S.ln[k];if(t>=l.t+3e5){const d=l.a*(1+l.r);S.dbt+=d;S.ln.splice(k,1);L("💳 Срок кредита истёк: долг "+f(d)+" списывается с дохода","r")}}
+if(S.dbt>0&&S.b>0){const p=Math.min(S.b,S.dbt);S.b-=p;S.dbt-=p}
+if(S.sk)S.sk.a*=1+S.sk.r*dt/3600;
+if(S.tk){S.tk.m*=1+((Math.random()-.5)*.3-.0005)*dt*.5;if(S.tk.m<S.tk.i*.05){L("💀 Токен "+S.tk.n+" обвалился в ноль","r");S.tk=null}}
+if(S.inf)S.b=1e300}
+const FE=[["💳 Кредит","50% капитала на 5 мин под 10–20%. После срока долг списывается с дохода",()=>S.ln.length<3?"Взять "+f(lc()):"Макс. 3",()=>S.ln.length>=3,()=>{const r=.1+Math.random()*.1,a=lc();S.ln.push({a,r,t:now()});S.b+=a;L("💳 Кредит "+f(a)+" под "+(r*100).toFixed(1)+"%","g")}],
+["💵 Погашение","Гасит старейший кредит с процентами",()=>S.ln[0]?"Погасить "+f(Ls(S.ln[0])):"Нет кредитов",()=>!S.ln[0]||S.b<Ls(S.ln[0]),()=>{S.b-=Ls(S.ln[0]);S.ln.shift();L("💵 Кредит погашен","g")}],
+["🔒 Стейкинг","Блокирует добытую монету: +15–25% в час",()=>S.sk?"Вывести "+fn(S.sk.a)+" "+S.sk.c:"Стейк 100% "+S.coin,()=>!S.sk&&S.btc<=0,()=>{if(S.sk){if(S.sk.c==S.coin)S.btc+=S.sk.a;else{const v=S.sk.a*S.cp[S.sk.c];S.b+=v*(1-xf(v))}L("🔓 Стейк выведен: "+fn(S.sk.a)+" "+S.sk.c,"g");S.sk=null}else{S.sk={c:S.coin,a:S.btc,r:.15+Math.random()*.1};S.btc=0;L("🔒 Стейк "+fn(S.sk.a)+" "+S.coin,"g")}}],
+["🧼 Прачечная","Прикрытие $100K, затем продажа всех монет с комиссией 15% (выгодно на больших суммах) + защита от налоговой",()=>S.fr?"Отмыть всё ("+f(S.btc*S.bp*.85)+")":"Прикрытие "+f(1e5),()=>S.fr?S.btc<=0:S.b<1e5,()=>{if(!S.fr){S.b-=1e5;S.fr=1;L("🏢 Куплено прикрытие — прачечная","g")}else{const v=S.btc*S.bp*.85;S.b+=v;S.lw+=v;S.btc=0;L("💰 Отмыто "+f(v)+" (комиссия 15%)","g")}}],
+["💀 Хакер","Нужен для шпионажа, цена растёт",()=>"Нанять "+f(5e4*1.5**S.ha)+" (у вас "+S.ha+")",()=>S.b<5e4*1.5**S.ha,()=>{S.b-=5e4*1.5**S.ha;S.ha++;L("💀 Нанят хакер ("+S.ha+")","g")}],
+["🎯 Шпионаж","Шанс 60% + 5% за хакера. Провал — хакера арестуют",()=>cdl("e")?"⏳ "+mm(cdl("e")):"Атаковать ("+Math.round((.6+.05*S.ha)*100)+"%)",()=>S.ha<1||cdl("e")>0,()=>{S.cd.e=now()+6e4;if(Math.random()<.6+.05*S.ha){const v=1e4+sc()*.02;S.b+=v;L("🎯 Успешная атака! +"+f(v),"g")}else{S.ha--;L("❌ Атака провалилась — хакер арестован","r")}}],
+["⚔️ Атака 51%","Нужно >51% хешрейта сети. Награда 30% капитала, курс монеты −90%",x=>cdl("a")?"⏳ "+mm(cdl("a")):"Доля "+(sh(x)*100).toFixed(1)+"%",x=>cdl("a")>0||sh(x)<.51,()=>{const v=sc()*.3+1e5;S.b+=v;S.cp[S.coin]=Math.max(COINS[S.coin].price/3,S.cp[S.coin]*.1);S.cd.a=now()+3e5;ach("attacker51");L("⚔️ АТАКА 51% на "+S.coin+"! +"+f(v)+", курс −90%","g")}],
+["🚀 Свой токен","Запуск за 20% кэша, капа гуляет. RUG PULL забирает её, репутация −500",()=>S.tk?"💀 RUG PULL +"+f(S.tk.m):cdl("t")?"⏳ "+mm(cdl("t")):"Запустить "+f(Math.max(1e4,S.b*.2)),()=>!S.tk&&(cdl("t")>0||S.b<1e4),()=>{if(S.tk){S.b+=S.tk.m;S.rep=Math.max(0,S.rep-500);L("💀 RUG PULL! Забрано "+f(S.tk.m)+", репутация −500","r");S.tk=null;S.cd.t=now()+6e5}else{const c=Math.max(1e4,S.b*.2);S.b-=c;S.tk={n:"$"+Math.random().toString(36).slice(2,5).toUpperCase(),m:c,i:c};ach("token_launch");L("🚀 Запущен токен "+S.tk.n+" с капой "+f(c),"g")}}],
+["🎲 Лотерея","100 билетов, джекпот ≈0.5%: +50 BTC",()=>"100 билетов за $20K",()=>S.b<2e4,()=>{S.b-=2e4;S.lc+=100;if(Math.random()<.005){const v=50*S.cp.BTC;S.b+=v;L("🎉🎉🎉 ДЖЕКПОТ! +"+f(v),"g");seq([523,659,784,1047])}else L("🎲 "+S.lc+" билетов — мимо")}],
+["📄 Страховка","Взнос 1% стоимости фермы в час, выплата 50% цены сгоревшей карты",()=>S.ins?"Выключить (взнос "+f(FV()*.01)+"/ч)":"Включить",()=>0,()=>{S.ins^=1;L(S.ins?"📄 Страховка включена":"📄 Страховка отключена")}],
+["🔌 Защита питания","Фильтр: скачки жгут карты вдвое реже. ИБП: не жгут вовсе",()=>S.pv>=2?"✅ ИБП (макс.)":(S.pv?"🔋 ИБП ":"⚡ Фильтр ")+f(pp1()),()=>S.pv>=2||S.b<pp1(),()=>{S.b-=pp1();S.pv++;L(S.pv>1?"🔋 ИБП: скачки не страшны":"⚡ Сетевой фильтр установлен","g")}]];
+function un2(x){$("qb").textContent="🌀 Квант-трансформация: 100 Генезис → +1000 репутации (реп. "+(S.rep|0)+")";$("qb").disabled=(S.gn|0)<100;$("di2").textContent="♾️ Бесконечные деньги: "+(S.inf?"ВКЛ":"ВЫКЛ");
+$("cl2").textContent="🧹 Почистить от пыли ("+Math.round(S.du*100)+"%) — "+f(dc());$("cl2").disabled=S.du<.01||S.b<dc();
+$("fs").textContent="💳 Кредитов: "+S.ln.length+" ("+f(S.ln.reduce((a,l)=>a+Ls(l),0))+")"+(S.dbt>0?" · ⚠️ долг "+f(S.dbt):"")+(S.sk?" · 🔒 "+fn(S.sk.a)+" "+S.sk.c:"")+(S.tk?" · 🚀 "+S.tk.n+" "+f(S.tk.m):"")+" · 💀 хакеров: "+S.ha+" · репутация: "+(S.rep|0);
+FE.forEach((e,k)=>{const b=$("fl").children[k].querySelector("button");b.textContent=e[2](x);b.disabled=!!e[3](x)});
+Q("#us button").forEach(b=>{const u=UL[+b.dataset.u];b.textContent=S.ub[u.k]?"❌ Продано":f(u.p);b.disabled=!!S.ub[u.k]||S.b<u.p||free()<X[u.i].s})}
+$("fl").innerHTML=FE.map((e,k)=>`<div class=it><b>${e[0]}</b><button data-f="${k}"></button><small>${e[1]}</small></div>`).join("");
+$("fl").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;FE[+b.dataset.f][4]();upd();sv()};
+$("us").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const u=UL[+b.dataset.u],c=X[u.i];if(S.b<u.p||free()<c.s)return snd(150,.15,"sawtooth");S.b-=u.p;S.ub[u.k]=1;if(Math.random()<(u.au?.25:.12))L("💀 "+c.n+" пришла сгоревшей!","r");else{S.dl.push({i:u.i,at:now()+3e4,u:Math.random()<.18?1:0});L("♻️ "+c.n+" в пути (30 с)")}seq([520,780]);upd();sv()};
+$("cl2").onclick=()=>{const p=dc();if(S.b<p||S.du<.01)return;S.b-=p;S.du=0;L("🧹 Ферма вычищена от пыли","g");seq([700,900]);upd();sv()};
+$("qb").onclick=()=>{if((S.gn|0)<100)return;S.gn-=100;S.rep=(S.rep|0)+1e3;ach("quantum");L("🌀 КВАНТ-ТРАНСФОРМАЦИЯ! Репутация +1000","g");seq([300,600,900,1200]);upd();sv()};
+$("dsel").innerHTML=X.map((c,i)=>`<option value=${i}>${c.n}</option>`).join("");$("dcs").innerHTML=Object.keys(COINS).map(k=>`<option>${k}</option>`).join("");
+let kq="";const cf=(k,g)=>{if(kq==k){kq="";g();return}kq=k;L("⚠️ Нажмите ещё раз для подтверждения","r");setTimeout(()=>kq="",4e3)},num=()=>{const v=parseFloat($("da").value);return isFinite(v)?v:null},ga=n=>{const i=+$("dsel").value,g=S.g[i]||(S.g[i]=mk());g.c=(g.c*g.n+100*n)/(g.n+n);g.n+=n},
+DEV={setm:()=>{const v=num();v!=null&&(S.b=v)},addm:()=>{const v=num();v!=null&&(S.b=Math.min(1e300,S.b+v))},m3:()=>S.b+=1e12,m4:()=>S.b+=1e15,x10:()=>S.b=Math.min(1e300,S.b*10),m0:()=>S.b=0,
+btc:()=>S.btc+=100,coins:()=>S.btc+=1e3,sci:()=>S.rp+=1e5,gen:()=>S.gn=(S.gn|0)+100,rep:()=>S.rep=(S.rep|0)+100,loans:()=>{S.ln=[];S.dbt=0},g1:()=>ga(1),g10:()=>ga(10),g100:()=>ga(100),kill:()=>cf("kill",()=>{S.g={};S.dl=[]}),
+pump:()=>{const k=$("dcs").value;S.cp[k]=Math.min(COINS[k].price*4,S.cp[k]*1.5)},dump:()=>{const k=$("dcs").value;S.cp[k]=Math.max(COINS[k].price/3,S.cp[k]/1.5)},
+event:()=>{ne()},maxup:()=>{S.vp=3;S.ni=TT.length-1;S.ram=6},shop:()=>{S.sb={};bd()},sun:()=>{S.w="sunny";S.wt=now()+3e5},sp1:()=>S.sx=1,sp5:()=>S.sx=5,sp20:()=>S.sx=20,inf:()=>{S.inf^=1;if(!S.inf&&S.b>1e100)S.b=1e9},
+save:()=>sv(),exp:()=>{$("di").value=btoa(unescape(encodeURIComponent(JSON.stringify(S))));$("di").select();try{navigator.clipboard.writeText($("di").value)}catch(e){}},
+imp:()=>{try{S=Object.assign(ns(),JSON.parse(decodeURIComponent(escape(atob($("di").value.trim())))));S.dv=1;S.lt=now();bf();bd();nr();$("di").value="✅ загружено"}catch(e){$("di").value="⛔ неверный код"}},
+wipe:()=>cf("wipe",()=>{try{localStorage.removeItem("mm2")}catch(e){}S=ns();sv();location.reload()})};
+$("dv").addEventListener("click",e=>{const g=DEV[e.target.dataset.d];if(g){g();snd(700,.1,"sine");bf();upd();sv()}});
+let dlt=0;$("dv").addEventListener("click",e=>{if(e.target.dataset&&e.target.dataset.d){clearTimeout(dlt);dlt=setTimeout(()=>lbp(1),800)}});
+{const o=Math.min((now()-OL)/1e3,7200);if(o>60){const x=calc(),b=Math.max(0,x.bt*o*.5),c=(x.lt+x.ib)*o*.5;S.btc+=b;S.mb+=x.b0*o*.5;S.b=Math.max(0,S.b-c);L("💤 Офлайн "+mm(o*1e3)+": +"+fn(b)+" "+S.coin+", счета −"+f(c),"g")}}
+cw=Math.floor(now()/6e5);bd();bf();hxt();nr();upd();setInterval(tick,200);setInterval(sv,5000);setInterval(hxt,70);
+addEventListener("pagehide",sv);document.addEventListener("visibilitychange",sv);
+$("nm").value=S.nm||"";rlb();
+$("nb").onclick=()=>{const v=$("nm").value.trim().slice(0,16);if(!v)return snd(150,.15,"sawtooth");S.nm=v;sv();seq([660,880]);rlb();lbp(1)};
+setInterval(lbp,2e4);
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("button"))snd(1000,.025,"square",.03)},true);
+(async()=>{try{const[d,u]=await Promise.all([claude.use("db"),claude.use("user")]);UID=u&&await u.id();DB=UID?d:null}catch(e){DB=null}
+if(DB){ssub();DB.collection("lb").orderBy("s","desc").limit(20).onSnapshot(q=>{LB=q.docs.map(d=>({id:d.id,...d.data()}));rlb()},()=>{});lbp(1)}rlb();upd()})();
+</script></body></html>
